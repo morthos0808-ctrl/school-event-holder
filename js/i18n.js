@@ -1,0 +1,206 @@
+/*
+  Bilingual interface strings (English / Simplified Chinese).
+  The selected language is stored in localStorage under LANG_KEY.
+*/
+
+const LANG_KEY = "school-event-holder-lang";
+const SUPPORTED_LANGS = ["en", "zh"];
+
+const I18N = {
+  en: {
+    skipToContent: "Skip to content",
+    primaryNav: "Primary navigation",
+    navHome: "Home",
+    navAssemblies: "Assemblies",
+    navEvents: "Events",
+    langToggle: "中文",
+
+    eyebrow: "Assemblies & events",
+    homeTitle: "School assemblies and events, in one place.",
+    homeLead: "Check the weekly assembly schedule and keep track of upcoming school events.",
+    homeAssembliesCardTitle: "Assemblies",
+    homeAssembliesCardText: "See the weekly assembly sequence — when, who, and the topics covered.",
+    homeAssembliesCardCta: "View assemblies",
+    homeEventsCardTitle: "Events",
+    homeEventsCardText: "Browse the month calendar and open any day for event details.",
+    homeEventsCardCta: "View calendar",
+
+    assembliesTitle: "Assemblies",
+    assembliesLead: "Weekly assemblies in order. The next assembly is highlighted.",
+    nextAssembly: "Next assembly",
+    upcomingAssemblies: "Upcoming assemblies",
+    pastAssemblies: "Past assemblies",
+    assemblyNumber: "Assembly",
+    when: "When",
+    who: "Who",
+    where: "Where",
+    topics: "Topics",
+    noUpcoming: "No upcoming assemblies.",
+    noAssembliesTitle: "No assemblies scheduled yet",
+    noAssembliesText: "Add your first assembly to the data file.",
+
+    eventsTitle: "Events",
+    eventsLead: "Browse the calendar. Select a day to see event details.",
+    today: "Today",
+    prevMonth: "Previous month",
+    nextMonth: "Next month",
+    eventDetails: "Event details",
+    selectDay: "Select a day on the calendar to see details.",
+    noEventsOnDay: "No events on this day.",
+    allDay: "All day",
+    noEventsTitle: "No events yet",
+    noEventsText: "Add your first event to the data file.",
+
+    catHoliday: "Holiday",
+    catExam: "Exam",
+    catSports: "Sports",
+    catAssembly: "Assembly",
+    catOther: "Event",
+
+    footerNote: "Assemblies and events information.",
+    footerRights: "All rights reserved."
+  },
+
+  zh: {
+    skipToContent: "跳到主要内容",
+    primaryNav: "主导航",
+    navHome: "首页",
+    navAssemblies: "集会",
+    navEvents: "活动",
+    langToggle: "EN",
+
+    eyebrow: "集会与活动",
+    homeTitle: "校园集会与活动，一处查看。",
+    homeLead: "查看每周集会安排，及时了解即将举行的学校活动。",
+    homeAssembliesCardTitle: "集会",
+    homeAssembliesCardText: "查看每周集会的顺序——时间、主讲人与主题。",
+    homeAssembliesCardCta: "查看集会",
+    homeEventsCardTitle: "活动",
+    homeEventsCardText: "浏览月历，点击任意日期查看活动详情。",
+    homeEventsCardCta: "查看月历",
+
+    assembliesTitle: "集会",
+    assembliesLead: "每周集会按顺序排列，下一次集会会突出显示。",
+    nextAssembly: "下一次集会",
+    upcomingAssemblies: "即将举行",
+    pastAssemblies: "已结束",
+    assemblyNumber: "集会",
+    when: "时间",
+    who: "主讲人",
+    where: "地点",
+    topics: "主题",
+    noUpcoming: "暂无即将举行的集会。",
+    noAssembliesTitle: "暂无集会安排",
+    noAssembliesText: "在数据文件中添加第一场集会。",
+
+    eventsTitle: "活动",
+    eventsLead: "浏览月历，选择日期查看活动详情。",
+    today: "今天",
+    prevMonth: "上个月",
+    nextMonth: "下个月",
+    eventDetails: "活动详情",
+    selectDay: "在月历上选择日期以查看详情。",
+    noEventsOnDay: "当天没有活动。",
+    allDay: "全天",
+    noEventsTitle: "暂无活动",
+    noEventsText: "在数据文件中添加第一个活动。",
+
+    catHoliday: "假期",
+    catExam: "考试",
+    catSports: "体育",
+    catAssembly: "集会",
+    catOther: "活动",
+
+    footerNote: "集会与活动信息。",
+    footerRights: "保留所有权利。"
+  }
+};
+
+function getLang() {
+  let stored = null;
+
+  try {
+    stored = localStorage.getItem(LANG_KEY);
+  } catch (error) {
+    stored = null;
+  }
+
+  if (!SUPPORTED_LANGS.includes(stored)) {
+    const fallback = SCHOOL_CONFIG && SCHOOL_CONFIG.defaultLang;
+    stored = SUPPORTED_LANGS.includes(fallback) ? fallback : "en";
+  }
+
+  return stored;
+}
+
+function setLang(lang) {
+  const next = SUPPORTED_LANGS.includes(lang) ? lang : "en";
+
+  try {
+    localStorage.setItem(LANG_KEY, next);
+  } catch (error) {
+    /* localStorage may be unavailable in private or file:// contexts. */
+  }
+
+  document.documentElement.lang = next === "zh" ? "zh-CN" : "en";
+  return next;
+}
+
+function t(key, vars) {
+  const dict = I18N[getLang()] || I18N.en;
+  let value = dict[key];
+
+  if (value == null) {
+    value = I18N.en[key];
+  }
+  if (value == null) {
+    value = key;
+  }
+
+  if (vars) {
+    Object.keys(vars).forEach(function (name) {
+      value = value.split("{" + name + "}").join(String(vars[name]));
+    });
+  }
+
+  return value;
+}
+
+function L(value) {
+  if (value == null) {
+    return "";
+  }
+  if (typeof value === "string") {
+    return value;
+  }
+  if (typeof value === "object") {
+    const lang = getLang();
+    if (value[lang] != null) {
+      return String(value[lang]);
+    }
+    if (value.en != null) {
+      return String(value.en);
+    }
+    return "";
+  }
+  return String(value);
+}
+
+function applyI18n(root) {
+  const scope = root || document;
+
+  scope.querySelectorAll("[data-i18n]").forEach(function (el) {
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+
+  scope.querySelectorAll("[data-i18n-aria-label]").forEach(function (el) {
+    el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria-label")));
+  });
+}
+
+function eventCountLabel(count) {
+  if (getLang() === "zh") {
+    return `${count} 个活动`;
+  }
+  return `${count} event${count === 1 ? "" : "s"}`;
+}

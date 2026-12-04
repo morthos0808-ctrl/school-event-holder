@@ -1,0 +1,163 @@
+# School Event Holder
+
+A white-label, bilingual (English / 中文) static website for school assemblies and upcoming events. It ships with no real school name and no product branding, so each school can make it their own by editing two small files.
+
+- **Assemblies page** — weekly assemblies in sequence: when, who, location, and ordered topics. The next assembly is highlighted.
+- **Events page** — month calendar with event markers; select a day for details (for example, Christmas).
+- **Bilingual** — English / 中文 toggle, remembered in `localStorage`.
+- **No build step** — plain HTML, CSS, and JavaScript. No dependencies, no server required.
+- **Themeable** — school name, logo, and colors come from one config file.
+- **Responsive and accessible** — mobile-first layout, keyboard-friendly controls, readable contrast.
+
+## Quick start
+
+1. Open `index.html` in a browser.
+2. Edit `js/config.js` for the school name, logo, and colors.
+3. Edit `js/data.js` to add assemblies and events.
+4. Deploy the folder to any static host.
+
+To preview with a local server (optional):
+
+```powershell
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000/`.
+
+## 1. Branding (`js/config.js`)
+
+All school identity lives in one file. Text values accept a plain string or `{ en: "...", zh: "..." }`.
+
+```js
+const SCHOOL_CONFIG = {
+  name: { en: "Your School", zh: "你的学校" },
+  shortName: { en: "Your School", zh: "你的学校" },
+  tagline: {
+    en: "Assemblies and events in one place.",
+    zh: "集会与活动，一处查看。"
+  },
+  logo: "",
+  theme: {
+    primary: "#2563eb",
+    accent: "#f59e0b",
+    background: "#f8fafc",
+    surface: "#ffffff",
+    text: "#0f172a",
+    muted: "#64748b",
+    border: "#e2e8f0"
+  },
+  defaultLang: "en"
+};
+```
+
+| Field | Purpose |
+| --- | --- |
+| `name` / `shortName` | Shown in the header, footer, and page titles. |
+| `tagline` | Optional line under the school name. Leave empty to hide it. |
+| `logo` | Optional relative path, e.g. `"assets/logo.png"`. Empty uses the built-in neutral mark. |
+| `theme` | Any valid CSS color. A readable primary button text color is chosen automatically. |
+| `defaultLang` | `"en"` or `"zh"`. Visitors can still switch with the header toggle. |
+
+If you add a logo, place it inside this folder and use a relative path so the site keeps working when deployed under a subpath.
+
+## 2. Content (`js/data.js`)
+
+Both lists start empty. The file contains commented examples; remove the leading `// ` to turn one on.
+
+### Assembly example
+
+```js
+{
+  date: "2026-12-08",              // YYYY-MM-DD, local date
+  time: "08:00",                   // optional, 24-hour
+  location: { en: "Main Hall", zh: "礼堂" },
+  speaker: { en: "Sample Speaker", zh: "示例讲者" },
+  topics: [
+    { order: 1, en: "Welcome and notices", zh: "欢迎与通知" },
+    { order: 2, en: "This week's theme", zh: "本周主题" }
+  ]
+}
+```
+
+Assemblies are sorted by date and time and numbered in sequence. Topics are sorted by their `order` value. The next assembly is highlighted, and past assemblies are shown separately.
+
+### Event example
+
+```js
+{
+  title: { en: "Christmas", zh: "圣诞节" },
+  start: "2026-12-25",
+  end: "2026-12-25",               // same as start for a one-day event
+  allDay: true,
+  location: { en: "School", zh: "学校" },
+  description: {
+    en: "Winter holiday celebration.",
+    zh: "冬季假期庆祝活动。"
+  },
+  category: "holiday"              // holiday, exam, sports, assembly, other
+}
+```
+
+For a timed event, set `allDay: false` and add optional `startTime` / `endTime` values such as `"09:00"` and `"11:00"`. Events can span multiple days by using different `start` and `end` dates.
+
+**Notes**
+
+- Dates use `YYYY-MM-DD` and are parsed as local dates, avoiding timezone shifts.
+- Invalid or missing dates are ignored.
+- A text field may be a single string if it is the same in both languages.
+
+## 3. Language
+
+- The header toggle switches between English and Simplified Chinese.
+- The choice is stored in `localStorage` under `school-event-holder-lang`.
+- Interface strings live in `js/i18n.js`; content lives in `js/config.js` and `js/data.js`.
+- To add another language, add a dictionary in `js/i18n.js` and add its code to `SUPPORTED_LANGS` (plus update the toggle logic if you want more than two languages).
+
+## 4. Deployment
+
+This is a static site, so any static host works: GitHub Pages, Netlify, Cloudflare Pages, an internal web server, or a shared drive.
+
+**GitHub Pages**
+
+1. Push this folder to a repository.
+2. Open the repository's **Settings → Pages**.
+3. Set the source to the `main` branch and `/ (root)`.
+4. Open the published URL.
+
+All asset paths are relative, so the site also works when hosted under a subpath such as `https://example.com/school-a/`.
+
+## 5. Using it for multiple schools
+
+The current structure is intentionally one copy per school:
+
+1. Copy the folder (for example `school-a/`, `school-b/`).
+2. Edit `js/config.js` and `js/data.js` in each copy.
+3. Deploy each copy, either as its own site or under its own subpath.
+
+Every page reads school-specific values only from `config.js` and `data.js`, and all paths are relative. A future multi-school deployment can replace those two files with a loader keyed by subdomain or path without changing the page logic.
+
+## File structure
+
+```
+SchoolEventHolder/
+  index.html            Home
+  assemblies.html       Weekly assembly schedule
+  events.html           Month calendar
+  favicon.svg           Neutral calendar icon
+  css/styles.css        Layout, responsive rules, theming
+  js/config.js          School branding
+  js/data.js            Assemblies and events
+  js/utils.js           Date and formatting helpers
+  js/i18n.js            English / 中文 strings and toggle storage
+  js/main.js            Header, footer, branding, page title
+  js/assemblies.js      Assembly rendering
+  js/events.js          Calendar and event details
+```
+
+## Browser support
+
+Modern evergreen browsers (Chrome, Edge, Firefox, Safari). The layout uses CSS custom properties and `color-mix()`; older browsers may lose some subtle colors but remain usable.
+
+## License
+
+This repository does not include a license file. Add your own license before selling, distributing, or publishing the template.

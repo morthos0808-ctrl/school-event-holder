@@ -1,0 +1,15 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+
+# Dependencies (this template has none)
+node_modules/
+
+# Local overrides and logs
+*.local
+*.log
