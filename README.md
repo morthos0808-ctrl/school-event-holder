@@ -3,7 +3,7 @@
 A white-label, bilingual (English / 中文) static website for school assemblies and upcoming events. It ships with no real school name and no product branding, so each school can make it their own by editing two small files.
 
 - **Assemblies page** — weekly assemblies in sequence: when, who, location, and ordered topics. The next assembly is highlighted.
-- **Events page** — month calendar with event markers; select a day for details (for example, Christmas).
+- **Events page** — a chronological list of upcoming events; open any event for its own detail page (for example, Christmas).
 - **Bilingual** — English / 中文 toggle, remembered in `localStorage`.
 - **No build step** — plain HTML, CSS, and JavaScript. No dependencies, no server required.
 - **Themeable** — school name, logo, and colors come from one config file.
@@ -142,7 +142,8 @@ Every page reads school-specific values only from `config.js` and `data.js`, and
 SchoolEventHolder/
   index.html            Home
   assemblies.html       Weekly assembly schedule
-  events.html           Month calendar
+  events.html           Event list
+  event.html            Single event detail
   favicon.svg           Neutral calendar icon
   css/styles.css        Layout, responsive rules, theming
   js/config.js          School branding
@@ -151,7 +152,8 @@ SchoolEventHolder/
   js/i18n.js            English / 中文 strings and toggle storage
   js/main.js            Header, footer, branding, page title
   js/assemblies.js      Assembly rendering
-  js/events.js          Calendar and event details
+  js/events.js          Event list rendering
+  js/event-detail.js    Single event detail rendering
 ```
 
 ## Browser support

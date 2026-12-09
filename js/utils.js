@@ -112,6 +112,50 @@ function eventOccursOn(event, date) {
   return day >= startOfDay(range.start) && day <= startOfDay(range.end);
 }
 
+const EVENT_CATEGORY_KEYS = {
+  holiday: "catHoliday",
+  exam: "catExam",
+  sports: "catSports",
+  assembly: "catAssembly",
+  other: "catOther"
+};
+
+function eventCategoryClass(event) {
+  const category = String(event && event.category || "").toLowerCase();
+  return ["holiday", "exam", "sports", "assembly"].includes(category)
+    ? "cat-" + category
+    : "cat-other";
+}
+
+function eventCategoryLabel(event) {
+  const category = String(event && event.category || "").toLowerCase();
+  if (EVENT_CATEGORY_KEYS[category]) {
+    return t(EVENT_CATEGORY_KEYS[category]);
+  }
+  return properCase(event && event.category);
+}
+
+function formatEventWhen(event) {
+  const range = getEventRange(event);
+  if (!range) {
+    return "";
+  }
+
+  const parts = [formatDateRange(range.start, range.end)];
+
+  if (event.allDay) {
+    parts.push(t("allDay"));
+  } else if (event.startTime) {
+    const start = formatTime(event.startTime);
+    const end = formatTime(event.endTime);
+    if (start) {
+      parts.push(end ? start + " – " + end : start);
+    }
+  }
+
+  return parts.join(" · ");
+}
+
 function properCase(value) {
   const text = String(value || "").trim();
   if (!text) {
