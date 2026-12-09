@@ -65,10 +65,49 @@
     );
   }
 
+  function section(key, inner) {
+    if (!inner) {
+      return "";
+    }
+
+    return (
+      '<section class="event-section">' +
+      "<h3>" + escapeHtml(t(key)) + "</h3>" +
+      inner +
+      "</section>"
+    );
+  }
+
+  function contactHtml(event) {
+    const parts = [];
+    const text = L(event.contact);
+
+    if (text) {
+      parts.push("<span>" + escapeHtml(text) + "</span>");
+    }
+    if (event.contactEmail) {
+      const email = String(event.contactEmail).trim();
+      parts.push(
+        '<a href="mailto:' + escapeHtml(email) + '">' + escapeHtml(email) + "</a>"
+      );
+    }
+    if (event.contactPhone) {
+      const phone = String(event.contactPhone).trim();
+      const tel = phone.replace(/[^\d+]/g, "");
+      parts.push(
+        '<a href="tel:' + escapeHtml(tel) + '">' + escapeHtml(phone) + "</a>"
+      );
+    }
+
+    return parts.length ? '<p class="contact-line">' + parts.join("") + "</p>" : "";
+  }
+
   function detail(event) {
     const title = L(event.title) || t("eventsTitle");
     const location = L(event.location);
     const description = L(event.description);
+    const audience = L(event.audience);
+    const participation = L(event.participation);
 
     const category = event.category
       ? '<span class="event-category ' +
@@ -84,17 +123,13 @@
       '<div class="event-detail-head">' +
       "<h2>" + escapeHtml(title) + category + "</h2>" +
       "</div>" +
-      '<dl class="meta">' +
-      "<div><dt>" + escapeHtml(t("when")) + "</dt><dd>" +
-      escapeHtml(formatEventWhen(event)) + "</dd></div>" +
-      "<div><dt>" + escapeHtml(t("where")) + "</dt><dd>" +
-      escapeHtml(location || "—") + "</dd></div>" +
-      "</dl>" +
-      (description
-        ? '<div class="event-detail-desc"><h3>' +
-          escapeHtml(t("description")) +
-          "</h3><p>" + escapeHtml(description) + "</p></div>"
-        : "") +
+      section("whatIsIt", description ? "<p>" + escapeHtml(description) + "</p>" : "") +
+      section("when", "<p>" + escapeHtml(formatEventWhen(event)) + "</p>") +
+      section("where", "<p>" + escapeHtml(location || "—") + "</p>") +
+      section("audience", audience ? "<p>" + escapeHtml(audience) + "</p>" : "") +
+      section("howToParticipate", participation ? "<p>" + escapeHtml(participation) + "</p>" : "") +
+      section("contact", contactHtml(event)) +
+      renderAttachments(event.attachments) +
       "</article>"
     );
   }

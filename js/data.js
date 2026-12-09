@@ -10,22 +10,31 @@
   Text fields may be a plain string or { en: "...", zh: "..." }.
 
   Assembly fields
-    date      YYYY-MM-DD
-    time      optional 24-hour time, e.g. "08:00"
-    location  room or place
-    speaker   who is presenting
-    topics    ordered list of { order, en, zh }
+    date        YYYY-MM-DD
+    time        optional 24-hour time, e.g. "08:00"
+    location    room or place
+    speaker     who is presenting
+    topics      ordered list of { order, en, zh }
+    attachments optional files, each { title, src }
+                images (png/jpg/jpeg/webp/svg) show as posters;
+                pdf/ppt/pptx/doc/docx show as document links
 
   Event fields
-    title       event name
-    start       YYYY-MM-DD
-    end         YYYY-MM-DD (use the same date for a one-day event)
-    allDay      true for an all-day event
-    startTime   optional "09:00" when allDay is false
-    endTime     optional "11:00" when allDay is false
-    location    place
-    description short description
-    category    one of: holiday, exam, sports, assembly, other
+    title          event name
+    start          YYYY-MM-DD
+    end            YYYY-MM-DD (use the same date for a one-day event)
+    allDay         true for an all-day event
+    startTime      optional "09:00" when allDay is false
+    endTime        optional "11:00" when allDay is false
+    location       place
+    description    what the event is
+    participation  how to take part
+    audience       who the event is for
+    contact        contact or more information
+    contactEmail   optional email, shown as a mailto link
+    contactPhone   optional phone, shown as a tel link
+    attachments    optional files, each { title, src }
+    category       one of: holiday, exam, sports, assembly, other
 */
 
 const SCHOOL_DATA = {
@@ -39,6 +48,11 @@ const SCHOOL_DATA = {
     //   topics: [
     //     { order: 1, en: "Welcome and notices", zh: "欢迎与通知" },
     //     { order: 2, en: "This week's theme", zh: "本周主题" }
+    //   ],
+    //   attachments: [
+    //     { title: { en: "Poster", zh: "海报" }, src: "assets/assemblies/poster.png" },
+    //     { title: { en: "Slides", zh: "幻灯片" }, src: "assets/assemblies/slides.pptx" },
+    //     { title: { en: "Handout", zh: "讲义" }, src: "assets/assemblies/handout.pdf" }
     //   ]
     // }
   ],
@@ -55,6 +69,18 @@ const SCHOOL_DATA = {
     //     en: "Winter holiday celebration.",
     //     zh: "冬季假期庆祝活动。"
     //   },
+    //   participation: {
+    //     en: "Open to all students and families.",
+    //     zh: "欢迎所有学生和家长参加。"
+    //   },
+    //   audience: { en: "Students and families", zh: "学生与家长" },
+    //   contact: { en: "School office", zh: "校务处" },
+    //   contactEmail: "office@example.com",
+    //   contactPhone: "+1 555 0100",
+    //   attachments: [
+    //     { title: { en: "Poster", zh: "海报" }, src: "assets/events/poster.jpg" },
+    //     { title: { en: "Programme", zh: "活动流程" }, src: "assets/events/programme.pdf" }
+    //   ],
     //   category: "holiday"
     // }
   ]

@@ -75,11 +75,20 @@ Both lists start empty. The file contains commented examples; remove the leading
   topics: [
     { order: 1, en: "Welcome and notices", zh: "欢迎与通知" },
     { order: 2, en: "This week's theme", zh: "本周主题" }
+  ],
+  attachments: [                    // optional files
+    { title: { en: "Poster", zh: "海报" }, src: "assets/assemblies/poster.png" },
+    { title: { en: "Slides", zh: "幻灯片" }, src: "assets/assemblies/slides.pptx" },
+    { title: { en: "Handout", zh: "讲义" }, src: "assets/assemblies/handout.pdf" }
   ]
 }
 ```
 
 Assemblies are sorted by date and time and numbered in sequence. Topics are sorted by their `order` value. The next assembly is highlighted, and past assemblies are shown separately.
+
+Attachments accept PPT/PPTX, PDF, Word (DOC/DOCX), and other files as document links, plus PNG/JPEG/WebP/SVG images as posters. Put the files in a folder (for example `assets/assemblies/`) and reference them with a relative path.
+
+Visitors can also upload their own posters/documents from each assembly card. Because the site is static, those uploads are saved in the browser with IndexedDB and are private to that browser/device — they are not sent to a server or shared with other visitors. Uploaded items can be removed again from the same card.
 
 ### Event example
 
@@ -94,11 +103,25 @@ Assemblies are sorted by date and time and numbered in sequence. Topics are sort
     en: "Winter holiday celebration.",
     zh: "冬季假期庆祝活动。"
   },
+  participation: {                 // how to take part
+    en: "Open to all students and families.",
+    zh: "欢迎所有学生和家长参加。"
+  },
+  audience: { en: "Students and families", zh: "学生与家长" },
+  contact: { en: "School office", zh: "校务处" },
+  contactEmail: "office@example.com",
+  contactPhone: "+1 555 0100",
+  attachments: [
+    { title: { en: "Poster", zh: "海报" }, src: "assets/events/poster.jpg" },
+    { title: { en: "Programme", zh: "活动流程" }, src: "assets/events/programme.pdf" }
+  ],
   category: "holiday"              // holiday, exam, sports, assembly, other
 }
 ```
 
 For a timed event, set `allDay: false` and add optional `startTime` / `endTime` values such as `"09:00"` and `"11:00"`. Events can span multiple days by using different `start` and `end` dates.
+
+The event detail page is split into sections: **What is it**, **When**, **Where**, **Who it's for**, **How to participate**, **Contact**, and any posters/documents. Only the sections with content are shown, so you can fill in as much or as little as you like.
 
 **Notes**
 
@@ -145,12 +168,14 @@ SchoolEventHolder/
   events.html           Event list
   event.html            Single event detail
   favicon.svg           Neutral calendar icon
+  assets/               Optional posters and documents
   css/styles.css        Layout, responsive rules, theming
   js/config.js          School branding
   js/data.js            Assemblies and events
   js/utils.js           Date and formatting helpers
   js/i18n.js            English / 中文 strings and toggle storage
   js/main.js            Header, footer, branding, page title
+  js/uploads.js         Browser uploads (IndexedDB)
   js/assemblies.js      Assembly rendering
   js/events.js          Event list rendering
   js/event-detail.js    Single event detail rendering

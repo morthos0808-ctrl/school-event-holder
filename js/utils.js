@@ -156,6 +156,168 @@ function formatEventWhen(event) {
   return parts.join(" · ");
 }
 
+const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "bmp"];
+
+function fileExtension(src) {
+  const match = String(src || "")
+    .split(/[?#]/)[0]
+    .match(/\.([a-z0-9]+)$/i);
+  return match ? match[1].toLowerCase() : "";
+}
+
+function isImageFile(src) {
+  return IMAGE_EXTENSIONS.includes(fileExtension(src));
+}
+
+function safeUrl(value) {
+  const url = String(value == null ? "" : value).trim();
+  if (!url || /^(?:javascript|vbscript|data):/i.test(url)) {
+    return "";
+  }
+  return url;
+}
+
+function normalizeAttachment(item) {
+  if (item == null) {
+    return null;
+  }
+
+  let src;
+  let title = "";
+  let alt = "";
+  let removeId = null;
+  let downloadName = "";
+  let isImage = null;
+  let providedExt = "";
+
+  if (typeof item === "string") {
+    src = safeUrl(item);
+  } else {
+    src = safeUrl(item.src || item.file || item.url);
+    title = L(item.title || item.name);
+    alt = L(item.alt || item.caption) || title;
+    removeId = item.removeId || null;
+    downloadName = item.downloadName || "";
+    if (typeof item.isImage === "boolean") {
+      isImage = item.isImage;
+    }
+    if (typeof item.ext === "string") {
+      providedExt = item.ext;
+    }
+  }
+
+  if (!src) {
+    return null;
+  }
+
+  const ext = fileExtension(src);
+
+  return {
+    title: title,
+    src: src,
+    alt: alt,
+    isImage: isImage == null ? isImageFile(src) : isImage,
+    ext: (ext || providedExt || "FILE").toUpperCase(),
+    removeId: removeId,
+    downloadName: downloadName
+  };
+}
+
+function removeButton(item) {
+  if (!item.removeId) {
+    return "";
+  }
+
+  return (
+    '<button type="button" class="remove-attachment" data-remove-id="' +
+    escapeHtml(item.removeId) +
+    '" aria-label="' + escapeHtml(t("remove")) +
+    '" title="' + escapeHtml(t("remove")) + '">&times;</button>'
+  );
+}
+
+function renderAttachmentGroups(list) {
+  const attachments = (Array.isArray(list) ? list : [])
+    .map(normalizeAttachment)
+    .filter(Boolean);
+
+  if (!attachments.length) {
+    return "";
+  }
+
+  const posters = [];
+  const documents = [];
+
+  attachments.forEach(function (item) {
+    (item.isImage ? posters : documents).push(item);
+  });
+
+  let html = '<div class="attachments">';
+
+  if (posters.length) {
+    html +=
+      '<div class="attachment-group">' +
+      "<h4>" + escapeHtml(t("posters")) + "</h4>" +
+      '<div class="poster-grid">' +
+      posters
+        .map(function (item) {
+          return (
+            '<div class="poster-item">' +
+            '<a class="poster" href="' + escapeHtml(item.src) +
+            '" target="_blank" rel="noopener">' +
+            '<img src="' + escapeHtml(item.src) +
+            '" alt="' + escapeHtml(item.alt) +
+            '" loading="lazy" decoding="async">' +
+            (item.title
+              ? '<span class="poster-caption">' + escapeHtml(item.title) + "</span>"
+              : "") +
+            "</a>" +
+            removeButton(item) +
+            "</div>"
+          );
+        })
+        .join("") +
+      "</div>" +
+      "</div>";
+  }
+
+  if (documents.length) {
+    html +=
+      '<div class="attachment-group">' +
+      "<h4>" + escapeHtml(t("documents")) + "</h4>" +
+      '<ul class="doc-list">' +
+      documents
+        .map(function (item) {
+          const name =
+            item.title || item.src.split(/[\\/]/).pop() || item.src;
+          return (
+            '<li class="doc-item">' +
+            '<a class="doc" href="' + escapeHtml(item.src) +
+            '" target="_blank" rel="noopener"' +
+            (item.downloadName
+              ? ' download="' + escapeHtml(item.downloadName) + '"'
+              : "") +
+            ">" +
+            '<span class="doc-ext">' + escapeHtml(item.ext) + "</span>" +
+            '<span class="doc-name">' + escapeHtml(name) + "</span>" +
+            "</a>" +
+            removeButton(item) +
+            "</li>"
+          );
+        })
+        .join("") +
+      "</ul>" +
+      "</div>";
+  }
+
+  html += "</div>";
+  return html;
+}
+
+function renderAttachments(list) {
+  return renderAttachmentGroups(list);
+}
+
 function properCase(value) {
   const text = String(value || "").trim();
   if (!text) {
