@@ -88,6 +88,31 @@ function timeToMinutes(value) {
   return match ? Number(match[1]) * 60 + Number(match[2]) : Number.MAX_SAFE_INTEGER;
 }
 
+function eventTitleForId(event) {
+  const title = event && event.title;
+  if (title && typeof title === "object") {
+    return String(title.en || title.zh || "");
+  }
+  return String(title || "");
+}
+
+function eventKey(event) {
+  if (event && typeof event.id === "string" && event.id.trim()) {
+    return event.id.trim();
+  }
+
+  const base =
+    eventTitleForId(event)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 48) || "event";
+  const start =
+    event && typeof event.start === "string" ? event.start.slice(0, 10) : "";
+
+  return start ? base + "-" + start : base;
+}
+
 function getEventRange(event) {
   const start = parseLocalDate(event && event.start);
   if (!start) {

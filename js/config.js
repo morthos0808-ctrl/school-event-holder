@@ -30,5 +30,18 @@ const SCHOOL_CONFIG = {
     muted: "#64748b",
     border: "#e2e8f0"
   },
-  defaultLang: "en"
+  defaultLang: "en",
+
+  /*
+    Optional Supabase project used for admin-only, shared event file uploads.
+    Leave url/anonKey empty to disable uploads; the site still works and simply
+    hides upload controls. The anon key is public and safe to ship because
+    database/storage access is controlled by Row Level Security policies.
+    Never put a service_role key here.
+  */
+  supabase: {
+    url: "",
+    anonKey: "",
+    bucket: "event-files"
+  }
 };

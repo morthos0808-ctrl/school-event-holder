@@ -28,11 +28,35 @@
     );
   }
 
+  function field(labelKey, value) {
+    if (!value) {
+      return "";
+    }
+    return (
+      "<div><dt>" + escapeHtml(t(labelKey)) + "</dt><dd>" +
+      escapeHtml(value) + "</dd></div>"
+    );
+  }
+
+  function note(labelKey, value) {
+    if (!value) {
+      return "";
+    }
+    return (
+      '<div class="card-note">' +
+      '<span class="card-note-label">' + escapeHtml(t(labelKey)) + "</span>" +
+      "<p>" + escapeHtml(value) + "</p>" +
+      "</div>"
+    );
+  }
+
   function card(item) {
     const event = item.event;
     const title = L(event.title) || t("eventsTitle");
     const location = L(event.location);
     const description = L(event.description);
+    const participation = L(event.participation);
+    const audience = L(event.audience);
 
     const category = event.category
       ? '<span class="event-category ' +
@@ -48,12 +72,12 @@
       "<h3>" + escapeHtml(title) + category + "</h3>" +
       "</div>" +
       '<dl class="meta">' +
-      "<div><dt>" + escapeHtml(t("when")) + "</dt><dd>" +
-      escapeHtml(formatEventWhen(event)) + "</dd></div>" +
-      "<div><dt>" + escapeHtml(t("where")) + "</dt><dd>" +
-      escapeHtml(location || "—") + "</dd></div>" +
+      field("when", formatEventWhen(event)) +
+      field("where", location) +
+      field("audience", audience) +
       "</dl>" +
-      (description ? '<p class="event-desc">' + escapeHtml(description) + "</p>" : "") +
+      note("whatIsIt", description) +
+      note("howToParticipate", participation) +
       '<div class="event-card-actions">' +
       '<a class="btn btn-ghost btn-small" href="event.html?id=' +
       item.index +

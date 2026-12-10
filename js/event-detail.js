@@ -123,13 +123,18 @@
       '<div class="event-detail-head">' +
       "<h2>" + escapeHtml(title) + category + "</h2>" +
       "</div>" +
-      section("whatIsIt", description ? "<p>" + escapeHtml(description) + "</p>" : "") +
       section("when", "<p>" + escapeHtml(formatEventWhen(event)) + "</p>") +
       section("where", "<p>" + escapeHtml(location || "—") + "</p>") +
-      section("audience", audience ? "<p>" + escapeHtml(audience) + "</p>" : "") +
+      section("whatIsIt", description ? "<p>" + escapeHtml(description) + "</p>" : "") +
       section("howToParticipate", participation ? "<p>" + escapeHtml(participation) + "</p>" : "") +
+      section("audience", audience ? "<p>" + escapeHtml(audience) + "</p>" : "") +
       section("contact", contactHtml(event)) +
-      renderAttachments(event.attachments) +
+      '<section class="event-section" id="event-files-section">' +
+      "<h3>" + escapeHtml(t("materials")) + "</h3>" +
+      '<div id="event-files-static">' + renderAttachments(event.attachments) + "</div>" +
+      '<div id="event-files-remote"></div>' +
+      '<div id="event-files-admin"></div>' +
+      "</section>" +
       "</article>"
     );
   }
@@ -137,6 +142,9 @@
   function render() {
     const event = findEvent();
     root.innerHTML = event ? detail(event) : emptyState();
+    if (event && window.EventUploads) {
+      EventUploads.mount(root, event);
+    }
   }
 
   render();

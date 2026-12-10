@@ -20,6 +20,8 @@
                 pdf/ppt/pptx/doc/docx show as document links
 
   Event fields
+    id             optional stable key, e.g. "christmas-2026" (recommended;
+                   admin-uploaded files are stored against this key)
     title          event name
     start          YYYY-MM-DD
     end            YYYY-MM-DD (use the same date for a one-day event)
@@ -60,6 +62,7 @@ const SCHOOL_DATA = {
   events: [
     // Example — uncomment by removing the leading "// " from each line.
     // {
+    //   id: "christmas-2026",
     //   title: { en: "Christmas", zh: "圣诞节" },
     //   start: "2026-12-25",
     //   end: "2026-12-25",

@@ -135,12 +135,19 @@
       return;
     }
 
+    const supabase = (SCHOOL_CONFIG && SCHOOL_CONFIG.supabase) || {};
+    const adminLink =
+      supabase.url && supabase.anonKey
+        ? '<a class="footer-admin" href="admin.html" data-i18n="adminSignIn">Sign in</a>'
+        : "";
+
     host.innerHTML =
       '<div class="container footer-inner">' +
       '<p data-i18n="footerNote">Assemblies and events information.</p>' +
       "<p>© <span class=\"footer-year\"></span> " +
       '<span class="footer-name"></span> · ' +
       '<span data-i18n="footerRights">All rights reserved.</span></p>' +
+      adminLink +
       "</div>";
 
     const year = host.querySelector(".footer-year");
@@ -168,7 +175,8 @@
     const keys = {
       home: "navHome",
       assemblies: "navAssemblies",
-      events: "navEvents"
+      events: "navEvents",
+      admin: "adminTitle"
     };
     const key = keys[page] || "navHome";
     document.title = t(key) + " · " + schoolName();

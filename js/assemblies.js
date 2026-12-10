@@ -35,6 +35,13 @@
     '<path d="M16 3.13a4 4 0 0 1 0 7.75"></path>' +
     "</svg>";
 
+  const ICON_UPLOAD =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>' +
+    '<polyline points="17 8 12 3 7 8"></polyline>' +
+    '<line x1="12" y1="3" x2="12" y2="15"></line>' +
+    "</svg>";
+
   let renderToken = 0;
   let activeUrls = [];
   const statusByKey = {};
@@ -100,14 +107,20 @@
     const status = statusByKey[key];
 
     return (
-      '<div class="upload-box">' +
+      '<div class="upload-box" data-assembly="' + key + '">' +
+      '<div class="upload-icon" aria-hidden="true">' + ICON_UPLOAD + "</div>" +
+      '<div class="upload-text">' +
+      '<p class="upload-title">' + escapeHtml(t("uploadTitle")) + "</p>" +
+      '<p class="upload-hint">' + escapeHtml(t("uploadHint")) + "</p>" +
+      '<p class="upload-note">' + escapeHtml(t("uploadTypes")) + " " +
+      escapeHtml(t("uploadNote")) + "</p>" +
+      "</div>" +
       '<input type="file" class="upload-input" data-assembly="' + key +
       '" accept="' + FILE_ACCEPT + '" multiple hidden>' +
-      '<button type="button" class="btn btn-ghost btn-small upload-trigger" data-assembly="' +
+      '<button type="button" class="btn btn-primary btn-small upload-trigger" data-assembly="' +
       key + '">' + escapeHtml(t("uploadFiles")) + "</button>" +
-      '<span class="upload-note">' + escapeHtml(t("uploadNote")) + "</span>" +
       (status
-        ? '<p class="upload-status" role="status">' + escapeHtml(status) + "</p>"
+        ? '<p class="upload-status is-error" role="status">' + escapeHtml(status) + "</p>"
         : "") +
       "</div>"
     );
@@ -153,8 +166,11 @@
       (topics
         ? '<div class="topics"><h4>' + escapeHtml(t("topics")) + "</h4><ol>" + topics + "</ol></div>"
         : "") +
+      '<section class="materials" aria-label="' + escapeHtml(t("materials")) + '">' +
+      '<h4 class="materials-title">' + escapeHtml(t("materials")) + "</h4>" +
       renderAttachmentGroups(attachments) +
       uploadBox(item._key) +
+      "</section>" +
       "</div>" +
       "</article>"
     );
@@ -291,9 +307,8 @@
     render();
   }
 
-  function handleFiles(key, input) {
-    const files = Array.prototype.slice.call(input.files || []);
-    input.value = "";
+  function handleFiles(key, fileList) {
+    const files = Array.prototype.slice.call(fileList || []);
 
     const accepted = files.filter(function (file) {
       return ALLOWED_EXTENSIONS.includes(fileExtension(file.name));
@@ -362,7 +377,46 @@
       return;
     }
 
-    handleFiles(target.getAttribute("data-assembly"), target);
+    const key = target.getAttribute("data-assembly");
+    const files = Array.prototype.slice.call(target.files || []);
+    target.value = "";
+    handleFiles(key, files);
+  });
+
+  root.addEventListener("dragover", function (event) {
+    const box =
+      event.target instanceof Element ? event.target.closest(".upload-box") : null;
+    if (!box) {
+      return;
+    }
+    event.preventDefault();
+    box.classList.add("is-dragover");
+  });
+
+  root.addEventListener("dragleave", function (event) {
+    const box =
+      event.target instanceof Element ? event.target.closest(".upload-box") : null;
+    if (box && !box.contains(event.relatedTarget)) {
+      box.classList.remove("is-dragover");
+    }
+  });
+
+  root.addEventListener("drop", function (event) {
+    const box =
+      event.target instanceof Element ? event.target.closest(".upload-box") : null;
+    if (!box) {
+      return;
+    }
+    event.preventDefault();
+    box.classList.remove("is-dragover");
+
+    const key = box.getAttribute("data-assembly");
+    const files = event.dataTransfer
+      ? Array.prototype.slice.call(event.dataTransfer.files || [])
+      : [];
+    if (key != null && files.length) {
+      handleFiles(key, files);
+    }
   });
 
   render();
