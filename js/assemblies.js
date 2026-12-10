@@ -66,6 +66,17 @@
     );
   }
 
+  function generalSection(uploads) {
+    return (
+      '<section class="materials general-materials" aria-label="' +
+      escapeHtml(t("materials")) + '">' +
+      '<h2 class="section-title">' + escapeHtml(t("materials")) + "</h2>" +
+      renderAttachmentGroups(uploadItems(uploads)) +
+      uploadBox("general") +
+      "</section>"
+    );
+  }
+
   function newId() {
     return (
       "u-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10)
@@ -227,15 +238,17 @@
     const previousUrls = activeUrls;
     activeUrls = [];
 
+    const uploadsByKey = groupUploads(uploads);
+
     if (!assemblies.length) {
-      root.innerHTML = emptyState();
+      root.innerHTML =
+        emptyState() + generalSection(uploadsByKey["general"] || []);
       previousUrls.forEach(function (url) {
         URL.revokeObjectURL(url);
       });
       return;
     }
 
-    const uploadsByKey = groupUploads(uploads);
     const today = startOfDay(new Date());
     const nextIndex = assemblies.findIndex(function (item) {
       return item._date >= today;
@@ -294,6 +307,7 @@
         "</section>";
     }
 
+    html += generalSection(uploadsByKey["general"] || []);
     html += "</div>";
     root.innerHTML = html;
     previousUrls.forEach(function (url) {
@@ -325,7 +339,7 @@
     const records = accepted.map(function (file) {
       return {
         id: newId(),
-        assembly: Number(key),
+        assembly: key,
         name: file.name,
         type: file.type || "",
         size: file.size,

@@ -874,6 +874,16 @@ code {
   text-transform: uppercase;
 }
 
+.general-materials {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.general-materials .section-title {
+  margin-bottom: 1rem;
+}
+
 .materials .attachments {
   margin-top: 0;
   padding-top: 0;

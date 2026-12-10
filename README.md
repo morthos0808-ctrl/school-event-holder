@@ -89,7 +89,7 @@ Assemblies are sorted by date and time and numbered in sequence. Topics are sort
 
 Attachments accept PPT/PPTX, PDF, Word (DOC/DOCX), and other files as document links, plus PNG/JPEG/WebP/SVG images as posters. Put the files in a folder (for example `assets/assemblies/`) and reference them with a relative path.
 
-Visitors can also upload their own posters/documents from each assembly card. Because the site is static, those uploads are saved in the browser with IndexedDB and are private to that browser/device — they are not sent to a server or shared with other visitors. Uploaded items can be removed again from the same card.
+Visitors can also upload their own posters/documents from each assembly card. The assemblies page also shows a standalone **Materials** upload area at the end, even when no assemblies exist yet. Because the site is static, those uploads are saved in the browser with IndexedDB and are private to that browser/device — they are not sent to a server or shared with other visitors. Uploaded items can be removed again from the same area.
 
 ### Event example
 
