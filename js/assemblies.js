@@ -117,8 +117,11 @@
       "</div>" +
       '<input type="file" class="upload-input" data-assembly="' + key +
       '" accept="' + FILE_ACCEPT + '" multiple hidden>' +
+      '<div class="upload-actions"><div class="upload-action">' +
+      '<span class="upload-action-label">' + escapeHtml(t("materials")) + "</span>" +
       '<button type="button" class="btn btn-primary upload-trigger" data-assembly="' +
       key + '">' + escapeHtml(t("uploadFiles")) + "</button>" +
+      "</div></div>" +
       (status
         ? '<p class="upload-status is-error" role="status">' + escapeHtml(status) + "</p>"
         : "") +
