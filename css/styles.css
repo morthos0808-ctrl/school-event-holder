@@ -686,12 +686,23 @@ code {
 }
 
 .event-section h3 {
-  margin: 0 0 0.4rem;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  color: var(--primary-strong);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.event-section h3::before {
+  content: "";
+  width: 4px;
+  height: 1.05em;
+  border-radius: 999px;
+  background: var(--primary);
 }
 
 .event-section p {
@@ -933,6 +944,34 @@ code {
   margin-left: auto;
 }
 
+.upload-actions {
+  flex: 1 1 280px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.upload-action {
+  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.upload-action-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.upload-action .upload-trigger {
+  width: 100%;
+  margin-left: 0;
+}
+
 .upload-status {
   flex-basis: 100%;
   margin: 0;
@@ -1016,11 +1055,11 @@ code {
 
 .card-note-label {
   display: block;
-  margin-bottom: 0.15rem;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  margin-bottom: 0.2rem;
+  color: var(--primary-strong);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -1163,6 +1202,16 @@ code {
     width: 44px;
     height: 44px;
     font-size: 0.95rem;
+  }
+
+  .upload-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .upload-trigger {
+    width: 100%;
+    margin-left: 0;
   }
 }
 

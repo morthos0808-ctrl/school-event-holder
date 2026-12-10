@@ -117,7 +117,7 @@
       "</div>" +
       '<input type="file" class="upload-input" data-assembly="' + key +
       '" accept="' + FILE_ACCEPT + '" multiple hidden>' +
-      '<button type="button" class="btn btn-primary btn-small upload-trigger" data-assembly="' +
+      '<button type="button" class="btn btn-primary upload-trigger" data-assembly="' +
       key + '">' + escapeHtml(t("uploadFiles")) + "</button>" +
       (status
         ? '<p class="upload-status is-error" role="status">' + escapeHtml(status) + "</p>"

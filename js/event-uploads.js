@@ -8,23 +8,21 @@
 */
 
 (function () {
-  const ALLOWED_EXTENSIONS = [
-    "png",
-    "jpg",
-    "jpeg",
-    "webp",
-    "svg",
-    "gif",
-    "pdf",
-    "ppt",
-    "pptx",
-    "doc",
-    "docx"
-  ];
+  const POSTER_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "svg", "gif"];
+  const DOCUMENT_EXTENSIONS = ["pdf", "ppt", "pptx", "doc", "docx"];
+  const ALLOWED_EXTENSIONS = POSTER_EXTENSIONS.concat(DOCUMENT_EXTENSIONS);
   const MAX_BYTES = 25 * 1024 * 1024;
-  const FILE_ACCEPT = ALLOWED_EXTENSIONS.map(function (ext) {
-    return "." + ext;
-  }).join(",");
+
+  function acceptFor(extensions) {
+    return extensions
+      .map(function (ext) {
+        return "." + ext;
+      })
+      .join(",");
+  }
+
+  const POSTER_ACCEPT = acceptFor(POSTER_EXTENSIONS);
+  const DOCUMENT_ACCEPT = acceptFor(DOCUMENT_EXTENSIONS);
 
   const ICON_UPLOAD =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -52,6 +50,18 @@
     };
   }
 
+  function uploadActionHtml(kind, label, buttonText, accept) {
+    return (
+      '<div class="upload-action">' +
+      '<span class="upload-action-label">' + escapeHtml(label) + "</span>" +
+      '<input type="file" class="upload-input" data-kind="' + kind +
+      '" accept="' + accept + '" multiple hidden>' +
+      '<button type="button" class="btn btn-primary upload-trigger" data-kind="' +
+      kind + '">' + escapeHtml(buttonText) + "</button>" +
+      "</div>"
+    );
+  }
+
   function uploadBoxHtml() {
     return (
       '<div class="upload-box">' +
@@ -62,9 +72,10 @@
       '<p class="upload-note">' + escapeHtml(t("uploadTypes")) + " · " +
       escapeHtml(t("adminOnly")) + "</p>" +
       "</div>" +
-      '<input type="file" class="upload-input" accept="' + FILE_ACCEPT + '" multiple hidden>' +
-      '<button type="button" class="btn btn-primary btn-small upload-trigger">' +
-      escapeHtml(t("uploadFiles")) + "</button>" +
+      '<div class="upload-actions">' +
+      uploadActionHtml("poster", t("posters"), t("uploadPosters"), POSTER_ACCEPT) +
+      uploadActionHtml("document", t("documents"), t("uploadDocuments"), DOCUMENT_ACCEPT) +
+      "</div>" +
       '<p class="upload-status" role="status" hidden></p>' +
       "</div>"
     );
@@ -143,8 +154,6 @@
         return;
       }
 
-      const input = box.querySelector(".upload-input");
-      const trigger = box.querySelector(".upload-trigger");
       const status = box.querySelector(".upload-status");
 
       function setStatus(message, isError) {
@@ -156,14 +165,25 @@
         status.classList.toggle("is-error", Boolean(isError));
       }
 
-      trigger.addEventListener("click", function () {
-        input.click();
+      box.querySelectorAll(".upload-trigger").forEach(function (trigger) {
+        trigger.addEventListener("click", function () {
+          const kind = trigger.getAttribute("data-kind") || "";
+          const input = box.querySelector(
+            '.upload-input[data-kind="' + kind + '"]'
+          );
+          if (input) {
+            input.click();
+          }
+        });
       });
 
-      input.addEventListener("change", function () {
-        const files = Array.prototype.slice.call(input.files || []);
-        input.value = "";
-        upload(files, setStatus, refreshFn);
+      box.querySelectorAll(".upload-input").forEach(function (input) {
+        input.addEventListener("change", function () {
+          const kind = input.getAttribute("data-kind") || "";
+          const files = Array.prototype.slice.call(input.files || []);
+          input.value = "";
+          upload(files, setStatus, refreshFn, kind);
+        });
       });
 
       ["dragenter", "dragover"].forEach(function (type) {
@@ -191,10 +211,20 @@
       });
     }
 
-    function upload(files, setStatus, refreshFn) {
+    function allowedExtension(kind, ext) {
+      if (kind === "poster") {
+        return POSTER_EXTENSIONS.includes(ext);
+      }
+      if (kind === "document") {
+        return DOCUMENT_EXTENSIONS.includes(ext);
+      }
+      return ALLOWED_EXTENSIONS.includes(ext);
+    }
+
+    function upload(files, setStatus, refreshFn, kind) {
       const accepted = (files || []).filter(function (file) {
         return (
-          ALLOWED_EXTENSIONS.includes(fileExtension(file.name)) &&
+          allowedExtension(kind, fileExtension(file.name)) &&
           file.size <= MAX_BYTES
         );
       });

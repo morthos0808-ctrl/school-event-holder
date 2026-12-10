@@ -188,7 +188,7 @@ supabase: {
 }
 ```
 
-Then open `admin.html` (a sign-in link appears in the footer once configured), sign in, and open any event. Signed-in admins see a drag-and-drop upload box and remove buttons in the event's **Materials** section; visitors only see the files.
+Then open `admin.html` (a sign-in link appears in the footer once configured), sign in, and open any event. Signed-in admins see a drag-and-drop area plus separate **Upload posters** and **Upload documents** buttons, and remove buttons, in the event's **Materials** section; visitors only see the files.
 
 **Security notes**
 
