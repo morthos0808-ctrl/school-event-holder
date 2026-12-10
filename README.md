@@ -142,11 +142,11 @@ The event detail page is split into clear sections: **When**, **Where**, **What 
 
 ## 4. Event section uploads
 
-Each event's **When**, **Where**, **What is it**, and **How to participate** section has its own upload area. Visitors can attach posters or documents (images, PDF, Word, PowerPoint) to any section with the upload button; this works on phones and computers, and files can also be dragged onto the upload box on desktop.
+Each event's **When**, **Where**, **What is it**, and **How to participate** section has its own upload area. The events list page also shows these four sections below the event cards — even when there are no events yet — so files can always be uploaded. Visitors can attach posters or documents (images, PDF, Word, PowerPoint) to any section with the upload button; this works on phones and computers, and files can also be dragged onto the upload box on desktop.
 
 Because the site is static, these uploads are stored in the browser with IndexedDB and are private to that browser/device — they are not sent to a server or shared with other visitors. Uploaded items can be removed again from the same section.
 
-Uploads are keyed by the event's `id` (or the generated slug) plus the section name, so they stay with the right event even if the list is reordered. To share files with everyone instead, put them in `assets/` and list them in the event's `attachments` field.
+Uploads are keyed by the event's `id` (or the generated slug) plus the section name, so they stay with the right event even if the list is reordered. The always-visible sections on the events list use their own separate key. To share files with everyone instead, put them in `assets/` and list them in the event's `attachments` field.
 
 ## 5. Deployment
 
