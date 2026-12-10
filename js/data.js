@@ -21,7 +21,7 @@
 
   Event fields
     id             optional stable key, e.g. "christmas-2026" (recommended;
-                   admin-uploaded files are stored against this key)
+                   section uploads are stored against this key)
     title          event name
     start          YYYY-MM-DD
     end            YYYY-MM-DD (use the same date for a one-day event)

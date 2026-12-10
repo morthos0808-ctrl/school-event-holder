@@ -4,7 +4,7 @@ A white-label, bilingual (English / 中文) static website for school assemblies
 
 - **Assemblies page** — weekly assemblies in sequence: when, who, location, and ordered topics. The next assembly is highlighted.
 - **Events page** — a chronological list of upcoming events; open any event for its own detail page (for example, Christmas).
-- **Admin-managed event files** — signed-in admins can upload posters/documents to an event; every visitor can see them.
+- **Per-section event uploads** — the When, Where, What, and How sections each have their own file uploads.
 - **Bilingual** — English / 中文 toggle, remembered in `localStorage`.
 - **No build step** — plain HTML, CSS, and JavaScript. No dependencies, no server required.
 - **Themeable** — school name, logo, and colors come from one config file.
@@ -47,8 +47,7 @@ const SCHOOL_CONFIG = {
     muted: "#64748b",
     border: "#e2e8f0"
   },
-  defaultLang: "en",
-  supabase: { url: "", anonKey: "", bucket: "event-files" }
+  defaultLang: "en"
 };
 ```
 
@@ -59,7 +58,6 @@ const SCHOOL_CONFIG = {
 | `logo` | Optional relative path, e.g. `"assets/logo.png"`. Empty uses the built-in neutral mark. |
 | `theme` | Any valid CSS color. A readable primary button text color is chosen automatically. |
 | `defaultLang` | `"en"` or `"zh"`. Visitors can still switch with the header toggle. |
-| `supabase` | Optional backend for admin-shared event files. Empty disables uploads. See section 4. |
 
 If you add a logo, place it inside this folder and use a relative path so the site keeps working when deployed under a subpath.
 
@@ -97,7 +95,7 @@ Visitors can also upload their own posters/documents from each assembly card. Be
 
 ```js
 {
-  id: "christmas-2026",            // optional stable key for admin-uploaded files
+  id: "christmas-2026",            // optional stable key, used for uploaded files
   title: { en: "Christmas", zh: "圣诞节" },
   start: "2026-12-25",
   end: "2026-12-25",               // same as start for a one-day event
@@ -125,9 +123,9 @@ Visitors can also upload their own posters/documents from each assembly card. Be
 
 For a timed event, set `allDay: false` and add optional `startTime` / `endTime` values such as `"09:00"` and `"11:00"`. Events can span multiple days by using different `start` and `end` dates.
 
-Give each event a stable `id` if admins will upload files to it. The files are stored against that key, so they stay attached even if you reorder the event list. Without an `id`, a slug based on the English title and start date is used.
+Give each event a stable `id` if visitors will upload files to it. The files are stored against that key, so they stay attached even if you reorder the event list. Without an `id`, a slug based on the English title and start date is used.
 
-The event detail page is split into clear sections: **When**, **Where**, **What is it**, **How to participate**, **Who it's for**, **Contact**, and **Materials** (posters/documents plus any admin uploads). Event list cards show the same When / Where / What / How information. Only the sections with content are shown, so you can fill in as much or as little as you like.
+The event detail page is split into clear sections: **When**, **Where**, **What is it**, and **How to participate**, each with its own upload area, followed by **Who it's for**, **Contact**, and any static **Materials** from the data file. Event list cards show the same When / Where / What / How information. Sections without text still show their upload area so files can be attached.
 
 **Notes**
 
@@ -142,59 +140,13 @@ The event detail page is split into clear sections: **When**, **Where**, **What 
 - Interface strings live in `js/i18n.js`; content lives in `js/config.js` and `js/data.js`.
 - To add another language, add a dictionary in `js/i18n.js` and add its code to `SUPPORTED_LANGS` (plus update the toggle logic if you want more than two languages).
 
-## 4. Admin file uploads (Supabase)
+## 4. Event section uploads
 
-Files that must be shared with every visitor and editable only by admins need a backend. This template uses an optional Supabase project (Storage + Auth). When `supabase.url` / `supabase.anonKey` in `js/config.js` are empty, uploads are disabled and the site works exactly as before.
+Each event's **When**, **Where**, **What is it**, and **How to participate** section has its own upload area. Visitors can attach posters or documents (images, PDF, Word, PowerPoint) to any section with the upload button; this works on phones and computers, and files can also be dragged onto the upload box on desktop.
 
-**One-time Supabase setup**
+Because the site is static, these uploads are stored in the browser with IndexedDB and are private to that browser/device — they are not sent to a server or shared with other visitors. Uploaded items can be removed again from the same section.
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. In **Authentication → Providers → Email**, turn off "Enable sign ups" so only accounts you create can sign in.
-3. In **Authentication → Users**, create your admin user (email + password).
-4. In the SQL editor, run:
-
-```sql
-create table public.event_files (
-  id uuid primary key default gen_random_uuid(),
-  event_id text not null,
-  path text not null,
-  name text not null,
-  type text,
-  size bigint,
-  created_at timestamptz default now(),
-  uploaded_by uuid default auth.uid()
-);
-alter table public.event_files enable row level security;
-create policy "event_files read"  on public.event_files for select using (true);
-create policy "event_files write" on public.event_files for insert to authenticated with check (true);
-create policy "event_files del"   on public.event_files for delete to authenticated using (true);
-
-insert into storage.buckets (id, name, public)
-values ('event-files', 'event-files', true)
-on conflict (id) do nothing;
-
-create policy "ef read"  on storage.objects for select using (bucket_id = 'event-files');
-create policy "ef write" on storage.objects for insert to authenticated with check (bucket_id = 'event-files');
-create policy "ef del"   on storage.objects for delete to authenticated using (bucket_id = 'event-files');
-```
-
-5. Copy the project URL and the **anon public** key from **Project Settings → API** into `js/config.js`:
-
-```js
-supabase: {
-  url: "https://YOUR-PROJECT.supabase.co",
-  anonKey: "YOUR-ANON-KEY",
-  bucket: "event-files"
-}
-```
-
-Then open `admin.html` (a sign-in link appears in the footer once configured), sign in, and open any event. Signed-in admins see a drag-and-drop area plus separate **Upload posters** and **Upload documents** buttons, and remove buttons, in the event's **Materials** section; visitors only see the files.
-
-**Security notes**
-
-- The anon key is meant to be public. Writes are protected by the Row Level Security policies above; never put a `service_role` key in the site.
-- The bucket is public-read so every visitor can see files. Switch to a private bucket with signed URLs if files must be private.
-- The Supabase SDK is loaded from a CDN at runtime, so preview with a local server (`python -m http.server`) rather than opening `file://` directly.
+Uploads are keyed by the event's `id` (or the generated slug) plus the section name, so they stay with the right event even if the list is reordered. To share files with everyone instead, put them in `assets/` and list them in the event's `attachments` field.
 
 ## 5. Deployment
 
@@ -227,22 +179,18 @@ SchoolEventHolder/
   assemblies.html       Weekly assembly schedule
   events.html           Event list
   event.html            Single event detail
-  admin.html            Admin sign in
   favicon.svg           Neutral calendar icon
   assets/               Optional posters and documents
   css/styles.css        Layout, responsive rules, theming
-  js/config.js          School branding and Supabase settings
+  js/config.js          School branding
   js/data.js            Assemblies and events
   js/utils.js           Date, formatting, and attachment helpers
   js/i18n.js            English / 中文 strings and toggle storage
   js/main.js            Header, footer, branding, page title
   js/uploads.js         Browser uploads (IndexedDB)
-  js/supabase-client.js Optional Supabase auth/storage helpers
   js/assemblies.js      Assembly rendering
   js/events.js          Event list rendering
-  js/event-detail.js    Single event detail rendering
-  js/event-uploads.js   Admin-shared event files (Supabase)
-  js/admin.js           Admin sign-in page logic
+  js/event-detail.js    Event detail rendering and section uploads
 ```
 
 ## Browser support
