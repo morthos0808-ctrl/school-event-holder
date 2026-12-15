@@ -1187,3 +1187,225 @@ code {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Event poster ------------------------------------------------------------ */
+
+.event-poster {
+  margin: 1rem 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.event-poster-img {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+}
+
+.event-text {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.75;
+  white-space: pre-line;
+}
+
+/* Secret Santa ------------------------------------------------------------ */
+
+.santa {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border);
+}
+
+.santa-hint {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.santa-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem 1rem;
+  align-items: end;
+}
+
+.santa-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.santa-field span {
+  color: var(--text);
+}
+
+.santa-field input,
+.santa-field textarea {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.santa-field input:focus,
+.santa-field textarea:focus {
+  outline: 2px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  border-color: var(--primary);
+}
+
+.santa-field-full {
+  grid-column: 1 / -1;
+}
+
+.santa-form-actions {
+  grid-column: 1 / -1;
+}
+
+.santa-message {
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.santa-message.is-ok {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.santa-message.is-error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.santa-block {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.santa-block h4 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.santa-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.santa-count {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.santa-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.santa-list,
+.santa-assignments {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.santa-person {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.santa-person-main {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.santa-person-name {
+  font-weight: 700;
+}
+
+.santa-person-class {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.santa-person-wish {
+  flex-basis: 100%;
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.santa-wish-label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.santa-assignment {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.santa-giver {
+  font-weight: 700;
+  color: var(--primary-strong);
+}
+
+.santa-arrow {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.santa-receiver {
+  font-weight: 600;
+}
+
+.santa-assignment-wish {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+
+.santa-note {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}

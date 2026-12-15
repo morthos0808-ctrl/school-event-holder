@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Christmas Event poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b3d2e"/>
+      <stop offset="100%" stop-color="#1a5c45"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <circle cx="1040" cy="120" r="180" fill="#fef3c7" fill-opacity="0.08"/>
+  <circle cx="140" cy="700" r="220" fill="#fef3c7" fill-opacity="0.06"/>
+  <g fill="none" stroke="#fde68a" stroke-opacity="0.25" stroke-width="2">
+    <circle cx="980" cy="640" r="90"/><circle cx="980" cy="640" r="130"/>
+    <circle cx="220" cy="120" r="70"/><circle cx="220" cy="120" r="110"/>
+  </g>
+  <g fill="#fde68a" fill-opacity="0.35">
+    <circle cx="180" cy="260" r="3"/><circle cx="860" cy="180" r="3"/><circle cx="1020" cy="360" r="3"/>
+    <circle cx="300" cy="560" r="2.5"/><circle cx="560" cy="120" r="2.5"/><circle cx="740" cy="700" r="2.5"/>
+    <circle cx="1080" cy="560" r="2"/><circle cx="420" cy="220" r="2"/>
+  </g>
+  <g transform="translate(600 370)">
+    <polygon points="0,-210 45,-120 15,-120 75,-20 35,-20 110,120 -110,120 -35,-20 -75,-20 -15,-120 -45,-120" fill="#2f855a"/>
+    <polygon points="0,-210 45,-120 15,-120 75,-20 35,-20 110,120 0,120 0,-210" fill="#276749" fill-opacity="0.55"/>
+    <rect x="-28" y="120" width="56" height="70" rx="4" fill="#92400e"/>
+    <polygon points="0,-250 18,-210 60,-210 26,-182 38,-142 0,-168 -38,-142 -26,-182 -60,-210 -18,-210" fill="url(#gold)"/>
+    <g fill="#fef3c7">
+      <circle cx="-55" cy="-70" r="8"/><circle cx="40" cy="-10" r="8"/><circle cx="-30" cy="50" r="8"/><circle cx="65" cy="70" r="8"/><circle cx="-70" cy="90" r="7"/>
+    </g>
+    <g fill="#fca5a5">
+      <circle cx="55" cy="-80" r="7"/><circle cx="-45" cy="0" r="7"/><circle cx="25" cy="55" r="7"/><circle cx="-60" cy="70" r="6"/>
+    </g>
+  </g>
+  <text x="600" y="640" font-family="Georgia, 'Times New Roman', serif" font-size="92" font-weight="700" fill="#fef3c7" text-anchor="middle">Christmas Celebration</text>
+  <text x="600" y="700" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#fde68a" text-anchor="middle" letter-spacing="6">SECRET SANTA &#8226; JOY &#8226; TOGETHER</text>
+  <rect x="330" y="730" width="540" height="2" fill="#fde68a" fill-opacity="0.5"/>
+</svg>
