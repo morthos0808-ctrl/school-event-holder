@@ -65,6 +65,10 @@
     return "seh-santa:" + eventId;
   }
 
+  function santaJoinedKey(eventId) {
+    return "seh-santa-joined:" + eventId;
+  }
+
   function loadSanta(eventId) {
     try {
       const raw = localStorage.getItem(santaKey(eventId));
@@ -81,6 +85,22 @@
   function saveSanta(eventId, data) {
     try {
       localStorage.setItem(santaKey(eventId), JSON.stringify(data));
+    } catch (error) {
+      /* localStorage may be unavailable. */
+    }
+  }
+
+  function hasJoinedSanta(eventId) {
+    try {
+      return localStorage.getItem(santaJoinedKey(eventId)) === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function markSantaJoined(eventId) {
+    try {
+      localStorage.setItem(santaJoinedKey(eventId), "1");
     } catch (error) {
       /* localStorage may be unavailable. */
     }
@@ -163,6 +183,7 @@
     const data = loadSanta(eventId);
     const participants = data.participants;
     const assignments = data.assignments;
+    const joined = hasJoinedSanta(eventId);
 
     const participantRows = participants.length
       ? participants.map(function (p) {
@@ -203,12 +224,14 @@
     return (
       '<div class="santa" data-event-id="' + escapeHtml(eventId) + '">' +
       '<p class="santa-hint">' + escapeHtml(t("secretSantaHint")) + "</p>" +
-      '<form class="santa-form" id="santa-form" novalidate>' +
-      '<label class="santa-field"><span>' + escapeHtml(t("yourName")) + '</span><input type="text" name="name" required maxlength="60" autocomplete="name"></label>' +
-      '<label class="santa-field"><span>' + escapeHtml(t("yourClass")) + '</span><input type="text" name="className" required maxlength="40"></label>' +
-      '<label class="santa-field santa-field-full"><span>' + escapeHtml(t("yourWish")) + '</span><textarea name="wish" required maxlength="200" rows="2"></textarea></label>' +
-      '<div class="santa-form-actions"><button type="submit" class="btn btn-primary">' + escapeHtml(t("joinSecretSanta")) + "</button></div>" +
-      "</form>" +
+      (joined
+        ? '<p class="santa-message is-ok" role="status">' + escapeHtml(t("santaAlreadyJoined")) + "</p>"
+        : '<form class="santa-form" id="santa-form" novalidate>' +
+          '<label class="santa-field"><span>' + escapeHtml(t("yourName")) + '</span><input type="text" name="name" required maxlength="60" autocomplete="name"></label>' +
+          '<label class="santa-field"><span>' + escapeHtml(t("yourClass")) + '</span><input type="text" name="className" required maxlength="40"></label>' +
+          '<label class="santa-field santa-field-full"><span>' + escapeHtml(t("yourWish")) + '</span><textarea name="wish" required maxlength="200" rows="2"></textarea></label>' +
+          '<div class="santa-form-actions"><button type="submit" class="btn btn-primary">' + escapeHtml(t("joinSecretSanta")) + "</button></div>" +
+          "</form>") +
       msg +
       '<div class="santa-block">' +
       "<h4>" + escapeHtml(t("participants")) + ' <span class="santa-count">(' + participants.length + ")</span></h4>" +
@@ -281,6 +304,12 @@
       return;
     }
 
+    if (hasJoinedSanta(eventId)) {
+      setMessage(t("santaAlreadyJoined"), "error");
+      render();
+      return;
+    }
+
     const name = String(form.elements.name.value || "").trim();
     const className = String(form.elements.className.value || "").trim();
     const wish = String(form.elements.wish.value || "").trim();
@@ -293,6 +322,7 @@
       return p.name.toLowerCase() === name.toLowerCase();
     });
     if (exists) {
+      markSantaJoined(eventId);
       setMessage(t("santaDuplicate"), "error");
       render();
       return;
@@ -301,6 +331,7 @@
     data.participants.push({ name: name, className: className, wish: wish, joinedAt: Date.now() });
     data.assignments = [];
     saveSanta(eventId, data);
+    markSantaJoined(eventId);
     setMessage(t("santaSaved"), "ok");
     render();
   });
