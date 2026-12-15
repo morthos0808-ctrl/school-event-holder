@@ -1201,9 +1201,12 @@ code {
 
 .event-poster-img {
   display: block;
-  width: 100%;
-  max-height: 520px;
-  object-fit: cover;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(78vh, 860px);
+  object-fit: contain;
+  margin-inline: auto;
 }
 
 .event-text {

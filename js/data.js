@@ -57,10 +57,10 @@ const SCHOOL_DATA = {
       start: "2026-12-21",
       end: "2026-12-21",
       allDay: true,
-      location: { en: "Room 407", zh: "407教室" },
+      location: { en: "Room 401", zh: "401教室" },
       description: {
-        en: "A Christmas event with festive activities and a Secret Santa gift exchange.",
-        zh: "一场包含节日活动和神秘圣诞老人礼物交换的圣诞活动。"
+        en: "Includes gingerbread house building and a meal.",
+        zh: "包括姜饼屋制作和用餐。"
       },
       participation: {
         en: "Sign up below with your name, class, and a wish for your gift. After everyone joins, we will randomly draw Secret Santa matches so each person gives a gift to one other person. No one gets themselves, and no one is repeated.",
