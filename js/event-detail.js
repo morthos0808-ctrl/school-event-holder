@@ -206,7 +206,6 @@
       '<div class="santa-block-head"><h4>' + escapeHtml(t("assignments")) + "</h4>" +
       '<div class="santa-actions">' +
       '<button type="button" class="btn btn-primary btn-small" id="santa-draw">' + escapeHtml(t("drawSecretSanta")) + "</button>" +
-      '<button type="button" class="btn btn-ghost btn-small" id="santa-reset">' + escapeHtml(t("resetDraw")) + "</button>" +
       "</div></div>" +
       '<ul class="santa-assignments">' + assignmentRows + "</ul>" +
       '<p class="santa-note">' + escapeHtml(t("santaLocalNote")) + "</p>" +
@@ -338,20 +337,6 @@
         return;
       }
       data.assignments = assignments;
-      saveSanta(eventId, data);
-      setMessage("", "");
-      render();
-      return;
-    }
-
-    if (target.closest("#santa-reset")) {
-      const container = target.closest(".santa");
-      const eventId = container ? container.getAttribute("data-event-id") : null;
-      if (!eventId) {
-        return;
-      }
-      const data = loadSanta(eventId);
-      data.assignments = [];
       saveSanta(eventId, data);
       setMessage("", "");
       render();

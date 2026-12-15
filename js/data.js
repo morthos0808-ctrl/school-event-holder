@@ -53,22 +53,22 @@ const SCHOOL_DATA = {
   events: [
     {
       id: "christmas-2026",
-      title: { en: "Christmas Celebration", zh: "圣诞庆祝活动" },
-      start: "2026-12-25",
-      end: "2026-12-25",
+      title: { en: "Christmas Event", zh: "圣诞活动" },
+      start: "2026-12-21",
+      end: "2026-12-21",
       allDay: true,
-      location: { en: "School Main Hall", zh: "学校礼堂" },
+      location: { en: "Room 407", zh: "407教室" },
       description: {
-        en: "A warm Christmas celebration with music, games, and a Secret Santa gift exchange. Bring your holiday spirit and enjoy the day with classmates and teachers.",
-        zh: "一场温馨的圣诞庆祝活动，有音乐、游戏和神秘圣诞老人礼物交换。带上你的节日心情，与同学和老师一起庆祝。"
+        en: "A Christmas event with festive activities and a Secret Santa gift exchange.",
+        zh: "一场包含节日活动和神秘圣诞老人礼物交换的圣诞活动。"
       },
       participation: {
         en: "Sign up below with your name, class, and a wish for your gift. After everyone joins, we will randomly draw Secret Santa matches so each person gives a gift to one other person. No one gets themselves, and no one is repeated.",
         zh: "在下方填写你的姓名、班级和礼物心愿完成报名。所有人报名后，我们将随机抽取神秘圣诞老人配对，让每个人为另一位同学准备礼物。不会抽到自己，也不会重复。"
       },
       poster: {
-        src: "assets/events/christmas-poster.svg",
-        alt: { en: "Christmas celebration poster", zh: "圣诞庆祝活动海报" }
+        src: "assets/events/eventposter.jpg",
+        alt: { en: "Christmas event poster", zh: "圣诞活动海报" }
       },
       category: "holiday",
       secretSanta: true
