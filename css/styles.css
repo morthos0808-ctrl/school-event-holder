@@ -1413,18 +1413,18 @@ code {
   font-size: 0.8rem;
 }
 
-/* Vegetable bank ---------------------------------------------------------- */
+/* Pastry bank ------------------------------------------------------------ */
 
-.veg-bank {
+.pastry-bank {
   margin-top: 1rem;
 }
 
-.veg-title {
+.pastry-title {
   margin: 0 0 0.35rem;
   font-size: 1rem;
 }
 
-.veg-list {
+.pastry-list {
   list-style: none;
   margin: 0.75rem 0 0;
   padding: 0;
@@ -1433,7 +1433,7 @@ code {
   gap: 0.6rem;
 }
 
-.veg-row {
+.pastry-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1445,11 +1445,11 @@ code {
   background: var(--surface);
 }
 
-.veg-name {
+.pastry-name {
   font-weight: 700;
 }
 
-.veg-item {
+.pastry-item {
   color: var(--primary-strong);
   font-weight: 600;
 }

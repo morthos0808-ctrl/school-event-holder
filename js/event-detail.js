@@ -1,7 +1,7 @@
 /*
   Event detail page: shows a single event looked up by its index in
   SCHOOL_DATA.events (event.html?id=<index>).
-  Includes Secret Santa sign-up/draw and a vegetable bring list.
+  Includes Secret Santa sign-up/draw and a pastry bring list.
   Shared data is stored via SCHOOL_CONFIG.sharedStore for cross-device viewing.
 */
 
@@ -19,8 +19,8 @@
     '<line x1="3" y1="10" x2="21" y2="10"></line>' +
     "</svg>";
 
-  const uiState = { message: "", messageType: "", vegMessage: "", vegMessageType: "" };
-  let shared = { participants: [], assignments: [], vegetables: [] };
+  const uiState = { message: "", messageType: "", pastryMessage: "", pastryMessageType: "" };
+  let shared = { participants: [], assignments: [], pastries: [] };
   let loadingShared = false;
 
   function paramId() {
@@ -90,10 +90,13 @@
   }
 
   function normalizeShared(data) {
+    const pastries = Array.isArray(data && data.pastries)
+      ? data.pastries
+      : (Array.isArray(data && data.vegetables) ? data.vegetables : []);
     return {
       participants: Array.isArray(data && data.participants) ? data.participants : [],
       assignments: Array.isArray(data && data.assignments) ? data.assignments : [],
-      vegetables: Array.isArray(data && data.vegetables) ? data.vegetables : []
+      pastries: pastries
     };
   }
 
@@ -270,41 +273,42 @@
     );
   }
 
-  function vegetableSection(event) {
+  function pastrySection(event) {
     const eventId = eventKey(event);
-    const joined = hasJoined(eventId, "veg");
-    const items = shared.vegetables;
+    const joined = hasJoined(eventId, "pastry");
+    const items = shared.pastries;
 
     const rows = items.length
       ? items.map(function (item) {
+          const value = item.pastry || item.vegetable || "";
           return (
-            '<li class="veg-row">' +
-            '<span class="veg-name">' + escapeHtml(item.name) + "</span>" +
-            '<span class="veg-item">' + escapeHtml(item.vegetable) + "</span>" +
+            '<li class="pastry-row">' +
+            '<span class="pastry-name">' + escapeHtml(item.name) + "</span>" +
+            '<span class="pastry-item">' + escapeHtml(value) + "</span>" +
             "</li>"
           );
         }).join("")
-      : '<li class="muted">' + escapeHtml(t("noVegetables")) + "</li>";
+      : '<li class="muted">' + escapeHtml(t("noPastries")) + "</li>";
 
-    const msg = uiState.vegMessage
-      ? '<p class="santa-message ' + (uiState.vegMessageType === "error" ? "is-error" : "is-ok") + '" role="status">' + escapeHtml(uiState.vegMessage) + "</p>"
+    const msg = uiState.pastryMessage
+      ? '<p class="santa-message ' + (uiState.pastryMessageType === "error" ? "is-error" : "is-ok") + '" role="status">' + escapeHtml(uiState.pastryMessage) + "</p>"
       : "";
 
     return (
-      '<div class="santa veg-bank" data-event-id="' + escapeHtml(eventId) + '">' +
-      '<h4 class="veg-title">' + escapeHtml(t("vegetableTitle")) + "</h4>" +
-      '<p class="santa-hint">' + escapeHtml(t("vegetableHint")) + "</p>" +
+      '<div class="santa pastry-bank" data-event-id="' + escapeHtml(eventId) + '">' +
+      '<h4 class="pastry-title">' + escapeHtml(t("pastryTitle")) + "</h4>" +
+      '<p class="santa-hint">' + escapeHtml(t("pastryHint")) + "</p>" +
       (joined
         ? '<p class="santa-message is-ok" role="status">' + escapeHtml(t("santaAlreadyJoined")) + "</p>"
-        : '<form class="santa-form veg-form" id="veg-form" novalidate>' +
+        : '<form class="santa-form pastry-form" id="pastry-form" novalidate>' +
           '<label class="santa-field"><span>' + escapeHtml(t("yourName")) + '</span><input type="text" name="name" required maxlength="60" autocomplete="name"></label>' +
-          '<label class="santa-field"><span>' + escapeHtml(t("yourVegetable")) + '</span><input type="text" name="vegetable" required maxlength="60"></label>' +
-          '<div class="santa-form-actions"><button type="submit" class="btn btn-primary">' + escapeHtml(t("joinVegetable")) + "</button></div>" +
+          '<label class="santa-field"><span>' + escapeHtml(t("yourPastry")) + '</span><input type="text" name="pastry" required maxlength="60"></label>' +
+          '<div class="santa-form-actions"><button type="submit" class="btn btn-primary">' + escapeHtml(t("joinPastry")) + "</button></div>" +
           "</form>") +
       msg +
       '<div class="santa-block">' +
-      "<h4>" + escapeHtml(t("vegetableBank")) + ' <span class="santa-count">(' + items.length + ")</span></h4>" +
-      '<ul class="veg-list">' + rows + "</ul>" +
+      "<h4>" + escapeHtml(t("pastryBank")) + ' <span class="santa-count">(' + items.length + ")</span></h4>" +
+      '<ul class="pastry-list">' + rows + "</ul>" +
       "</div>" +
       "</div>"
     );
@@ -322,7 +326,7 @@
 
     const howContent =
       '<p class="event-text">' + escapeHtml(participation || "") + "</p>" +
-      (event.secretSanta ? santaSection(event) + vegetableSection(event) : "");
+      (event.secretSanta ? santaSection(event) + pastrySection(event) : "");
 
     return (
       backLink() +
@@ -353,9 +357,9 @@
     uiState.messageType = type || "";
   }
 
-  function setVegMessage(text, type) {
-    uiState.vegMessage = text || "";
-    uiState.vegMessageType = type || "";
+  function setPastryMessage(text, type) {
+    uiState.pastryMessage = text || "";
+    uiState.pastryMessageType = type || "";
   }
 
   async function refreshShared() {
@@ -418,40 +422,40 @@
       return;
     }
 
-    if (form.id === "veg-form") {
+    if (form.id === "pastry-form") {
       event.preventDefault();
-      const container = form.closest(".veg-bank");
+      const container = form.closest(".pastry-bank");
       const eventId = container ? container.getAttribute("data-event-id") : null;
       if (!eventId) return;
-      if (hasJoined(eventId, "veg")) {
-        setVegMessage(t("santaAlreadyJoined"), "error");
+      if (hasJoined(eventId, "pastry")) {
+        setPastryMessage(t("santaAlreadyJoined"), "error");
         render();
         return;
       }
 
       const name = String(form.elements.name.value || "").trim();
-      const vegetable = String(form.elements.vegetable.value || "").trim();
-      if (!name || !vegetable) return;
+      const pastry = String(form.elements.pastry.value || "").trim();
+      if (!name || !pastry) return;
 
       try {
         const latest = await loadShared();
-        const exists = latest.vegetables.some(function (p) {
+        const exists = latest.pastries.some(function (p) {
           return String(p.name).toLowerCase() === name.toLowerCase();
         });
         if (exists) {
-          markJoined(eventId, "veg");
+          markJoined(eventId, "pastry");
           shared = latest;
-          setVegMessage(t("vegetableDuplicate"), "error");
+          setPastryMessage(t("pastryDuplicate"), "error");
           render();
           return;
         }
-        latest.vegetables.push({ name: name, vegetable: vegetable, joinedAt: Date.now() });
+        latest.pastries.push({ name: name, pastry: pastry, joinedAt: Date.now() });
         shared = await saveShared(latest);
-        markJoined(eventId, "veg");
-        setVegMessage(t("vegetableSaved"), "ok");
+        markJoined(eventId, "pastry");
+        setPastryMessage(t("pastrySaved"), "ok");
         render();
       } catch (error) {
-        setVegMessage(t("uploadFailed"), "error");
+        setPastryMessage(t("uploadFailed"), "error");
         render();
       }
     }
