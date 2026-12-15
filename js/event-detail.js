@@ -1,7 +1,8 @@
 /*
   Event detail page: shows a single event looked up by its index in
   SCHOOL_DATA.events (event.html?id=<index>).
-  Includes an optional Secret Santa sign-up and random draw (no self-assign).
+  Includes Secret Santa sign-up/draw and a vegetable bring list.
+  Shared data is stored via SCHOOL_CONFIG.sharedStore for cross-device viewing.
 */
 
 (function () {
@@ -18,7 +19,9 @@
     '<line x1="3" y1="10" x2="21" y2="10"></line>' +
     "</svg>";
 
-  const santaState = { message: "", messageType: "" };
+  const uiState = { message: "", messageType: "", vegMessage: "", vegMessageType: "" };
+  let shared = { participants: [], assignments: [], vegetables: [] };
+  let loadingShared = false;
 
   function paramId() {
     try {
@@ -61,49 +64,69 @@
     return (upcoming || events[0]).event;
   }
 
-  function santaKey(eventId) {
-    return "seh-santa:" + eventId;
+  function storeUrl() {
+    const cfg = SCHOOL_CONFIG && SCHOOL_CONFIG.sharedStore;
+    return cfg && cfg.url ? String(cfg.url) : "";
   }
 
-  function santaJoinedKey(eventId) {
-    return "seh-santa-joined:" + eventId;
+  function joinedKey(eventId, kind) {
+    return "seh-joined:" + kind + ":" + eventId;
   }
 
-  function loadSanta(eventId) {
+  function hasJoined(eventId, kind) {
     try {
-      const raw = localStorage.getItem(santaKey(eventId));
-      const data = raw ? JSON.parse(raw) : null;
-      return {
-        participants: Array.isArray(data && data.participants) ? data.participants : [],
-        assignments: Array.isArray(data && data.assignments) ? data.assignments : []
-      };
-    } catch (error) {
-      return { participants: [], assignments: [] };
-    }
-  }
-
-  function saveSanta(eventId, data) {
-    try {
-      localStorage.setItem(santaKey(eventId), JSON.stringify(data));
-    } catch (error) {
-      /* localStorage may be unavailable. */
-    }
-  }
-
-  function hasJoinedSanta(eventId) {
-    try {
-      return localStorage.getItem(santaJoinedKey(eventId)) === "1";
+      return localStorage.getItem(joinedKey(eventId, kind)) === "1";
     } catch (error) {
       return false;
     }
   }
 
-  function markSantaJoined(eventId) {
+  function markJoined(eventId, kind) {
     try {
-      localStorage.setItem(santaJoinedKey(eventId), "1");
+      localStorage.setItem(joinedKey(eventId, kind), "1");
     } catch (error) {
       /* localStorage may be unavailable. */
     }
+  }
+
+  function normalizeShared(data) {
+    return {
+      participants: Array.isArray(data && data.participants) ? data.participants : [],
+      assignments: Array.isArray(data && data.assignments) ? data.assignments : [],
+      vegetables: Array.isArray(data && data.vegetables) ? data.vegetables : []
+    };
+  }
+
+  async function loadShared() {
+    const url = storeUrl();
+    if (!url) {
+      return normalizeShared(shared);
+    }
+    const response = await fetch(url, { headers: { "Accept": "application/json" } });
+    if (!response.ok) {
+      throw new Error("load failed");
+    }
+    const json = await response.json();
+    return normalizeShared(json && json.data ? json.data : json);
+  }
+
+  async function saveShared(data) {
+    const url = storeUrl();
+    if (!url) {
+      shared = normalizeShared(data);
+      return shared;
+    }
+    const response = await fetch(url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ name: "seh-santa", data: normalizeShared(data) })
+    });
+    if (!response.ok) {
+      throw new Error("save failed");
+    }
+    const json = await response.json();
+    shared = normalizeShared(json && json.data ? json.data : data);
+    return shared;
   }
 
   function backLink() {
@@ -180,10 +203,9 @@
 
   function santaSection(event) {
     const eventId = eventKey(event);
-    const data = loadSanta(eventId);
-    const participants = data.participants;
-    const assignments = data.assignments;
-    const joined = hasJoinedSanta(eventId);
+    const participants = shared.participants;
+    const assignments = shared.assignments;
+    const joined = hasJoined(eventId, "santa");
 
     const participantRows = participants.length
       ? participants.map(function (p) {
@@ -194,18 +216,17 @@
             '<span class="santa-person-class">' + escapeHtml(p.className || "") + "</span>" +
             "</div>" +
             '<p class="santa-person-wish"><span class="santa-wish-label">' + escapeHtml(t("santaWish")) + ':</span> ' + escapeHtml(p.wish || "") + "</p>" +
-            '<button type="button" class="btn btn-ghost btn-small santa-remove" data-name="' + escapeHtml(p.name) + '">' + escapeHtml(t("remove")) + "</button>" +
             "</li>"
           );
         }).join("")
       : '<li class="muted">' + escapeHtml(t("noParticipants")) + "</li>";
 
     const byName = {};
-    participants.forEach(function (p) { byName[p.name.toLowerCase()] = p; });
+    participants.forEach(function (p) { byName[String(p.name).toLowerCase()] = p; });
 
     const assignmentRows = assignments.length
       ? assignments.map(function (a) {
-          const recv = byName[a.receiver.toLowerCase()] || {};
+          const recv = byName[String(a.receiver).toLowerCase()] || {};
           const wish = recv.wish ? ' <span class="santa-assignment-wish">(' + escapeHtml(t("santaWish")) + ": " + escapeHtml(recv.wish) + ")</span>" : "";
           return (
             "<li class=\"santa-assignment\">" +
@@ -217,8 +238,8 @@
         }).join("")
       : '<li class="muted">' + escapeHtml(t("noAssignments")) + "</li>";
 
-    const msg = santaState.message
-      ? '<p class="santa-message ' + (santaState.messageType === "error" ? "is-error" : "is-ok") + '" role="status">' + escapeHtml(santaState.message) + "</p>"
+    const msg = uiState.message
+      ? '<p class="santa-message ' + (uiState.messageType === "error" ? "is-error" : "is-ok") + '" role="status">' + escapeHtml(uiState.message) + "</p>"
       : "";
 
     return (
@@ -243,7 +264,47 @@
       '<button type="button" class="btn btn-primary btn-small" id="santa-draw">' + escapeHtml(t("drawSecretSanta")) + "</button>" +
       "</div></div>" +
       '<ul class="santa-assignments">' + assignmentRows + "</ul>" +
-      '<p class="santa-note">' + escapeHtml(t("santaLocalNote")) + "</p>" +
+      '<p class="santa-note">' + escapeHtml(t("santaLocalNote")) + (loadingShared ? " ..." : "") + "</p>" +
+      "</div>" +
+      "</div>"
+    );
+  }
+
+  function vegetableSection(event) {
+    const eventId = eventKey(event);
+    const joined = hasJoined(eventId, "veg");
+    const items = shared.vegetables;
+
+    const rows = items.length
+      ? items.map(function (item) {
+          return (
+            '<li class="veg-row">' +
+            '<span class="veg-name">' + escapeHtml(item.name) + "</span>" +
+            '<span class="veg-item">' + escapeHtml(item.vegetable) + "</span>" +
+            "</li>"
+          );
+        }).join("")
+      : '<li class="muted">' + escapeHtml(t("noVegetables")) + "</li>";
+
+    const msg = uiState.vegMessage
+      ? '<p class="santa-message ' + (uiState.vegMessageType === "error" ? "is-error" : "is-ok") + '" role="status">' + escapeHtml(uiState.vegMessage) + "</p>"
+      : "";
+
+    return (
+      '<div class="santa veg-bank" data-event-id="' + escapeHtml(eventId) + '">' +
+      '<h4 class="veg-title">' + escapeHtml(t("vegetableTitle")) + "</h4>" +
+      '<p class="santa-hint">' + escapeHtml(t("vegetableHint")) + "</p>" +
+      (joined
+        ? '<p class="santa-message is-ok" role="status">' + escapeHtml(t("santaAlreadyJoined")) + "</p>"
+        : '<form class="santa-form veg-form" id="veg-form" novalidate>' +
+          '<label class="santa-field"><span>' + escapeHtml(t("yourName")) + '</span><input type="text" name="name" required maxlength="60" autocomplete="name"></label>' +
+          '<label class="santa-field"><span>' + escapeHtml(t("yourVegetable")) + '</span><input type="text" name="vegetable" required maxlength="60"></label>' +
+          '<div class="santa-form-actions"><button type="submit" class="btn btn-primary">' + escapeHtml(t("joinVegetable")) + "</button></div>" +
+          "</form>") +
+      msg +
+      '<div class="santa-block">' +
+      "<h4>" + escapeHtml(t("vegetableBank")) + ' <span class="santa-count">(' + items.length + ")</span></h4>" +
+      '<ul class="veg-list">' + rows + "</ul>" +
       "</div>" +
       "</div>"
     );
@@ -261,7 +322,7 @@
 
     const howContent =
       '<p class="event-text">' + escapeHtml(participation || "") + "</p>" +
-      (event.secretSanta ? santaSection(event) : "");
+      (event.secretSanta ? santaSection(event) + vegetableSection(event) : "");
 
     return (
       backLink() +
@@ -288,104 +349,150 @@
   }
 
   function setMessage(text, type) {
-    santaState.message = text || "";
-    santaState.messageType = type || "";
+    uiState.message = text || "";
+    uiState.messageType = type || "";
   }
 
-  root.addEventListener("submit", function (event) {
+  function setVegMessage(text, type) {
+    uiState.vegMessage = text || "";
+    uiState.vegMessageType = type || "";
+  }
+
+  async function refreshShared() {
+    try {
+      loadingShared = true;
+      render();
+      shared = await loadShared();
+    } catch (error) {
+      /* keep existing state */
+    } finally {
+      loadingShared = false;
+      render();
+    }
+  }
+
+  root.addEventListener("submit", async function (event) {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement) || form.id !== "santa-form") {
-      return;
-    }
-    event.preventDefault();
-    const container = form.closest(".santa");
-    const eventId = container ? container.getAttribute("data-event-id") : null;
-    if (!eventId) {
+    if (!(form instanceof HTMLFormElement)) {
       return;
     }
 
-    if (hasJoinedSanta(eventId)) {
-      setMessage(t("santaAlreadyJoined"), "error");
-      render();
-      return;
-    }
-
-    const name = String(form.elements.name.value || "").trim();
-    const className = String(form.elements.className.value || "").trim();
-    const wish = String(form.elements.wish.value || "").trim();
-    if (!name || !className || !wish) {
-      return;
-    }
-
-    const data = loadSanta(eventId);
-    const exists = data.participants.some(function (p) {
-      return p.name.toLowerCase() === name.toLowerCase();
-    });
-    if (exists) {
-      markSantaJoined(eventId);
-      setMessage(t("santaDuplicate"), "error");
-      render();
-      return;
-    }
-
-    data.participants.push({ name: name, className: className, wish: wish, joinedAt: Date.now() });
-    data.assignments = [];
-    saveSanta(eventId, data);
-    markSantaJoined(eventId);
-    setMessage(t("santaSaved"), "ok");
-    render();
-  });
-
-  root.addEventListener("click", function (event) {
-    const target = event.target;
-    if (!(target instanceof Element)) {
-      return;
-    }
-
-    const removeBtn = target.closest(".santa-remove");
-    if (removeBtn) {
-      const container = removeBtn.closest(".santa");
+    if (form.id === "santa-form") {
+      event.preventDefault();
+      const container = form.closest(".santa");
       const eventId = container ? container.getAttribute("data-event-id") : null;
-      const name = removeBtn.getAttribute("data-name");
-      if (!eventId || !name) {
+      if (!eventId) return;
+      if (hasJoined(eventId, "santa")) {
+        setMessage(t("santaAlreadyJoined"), "error");
+        render();
         return;
       }
-      const data = loadSanta(eventId);
-      data.participants = data.participants.filter(function (p) {
-        return p.name.toLowerCase() !== name.toLowerCase();
-      });
-      data.assignments = [];
-      saveSanta(eventId, data);
-      setMessage("", "");
-      render();
+
+      const name = String(form.elements.name.value || "").trim();
+      const className = String(form.elements.className.value || "").trim();
+      const wish = String(form.elements.wish.value || "").trim();
+      if (!name || !className || !wish) return;
+
+      try {
+        const latest = await loadShared();
+        const exists = latest.participants.some(function (p) {
+          return String(p.name).toLowerCase() === name.toLowerCase();
+        });
+        if (exists) {
+          markJoined(eventId, "santa");
+          shared = latest;
+          setMessage(t("santaDuplicate"), "error");
+          render();
+          return;
+        }
+        latest.participants.push({ name: name, className: className, wish: wish, joinedAt: Date.now() });
+        latest.assignments = [];
+        shared = await saveShared(latest);
+        markJoined(eventId, "santa");
+        setMessage(t("santaSaved"), "ok");
+        render();
+      } catch (error) {
+        setMessage(t("uploadFailed"), "error");
+        render();
+      }
+      return;
+    }
+
+    if (form.id === "veg-form") {
+      event.preventDefault();
+      const container = form.closest(".veg-bank");
+      const eventId = container ? container.getAttribute("data-event-id") : null;
+      if (!eventId) return;
+      if (hasJoined(eventId, "veg")) {
+        setVegMessage(t("santaAlreadyJoined"), "error");
+        render();
+        return;
+      }
+
+      const name = String(form.elements.name.value || "").trim();
+      const vegetable = String(form.elements.vegetable.value || "").trim();
+      if (!name || !vegetable) return;
+
+      try {
+        const latest = await loadShared();
+        const exists = latest.vegetables.some(function (p) {
+          return String(p.name).toLowerCase() === name.toLowerCase();
+        });
+        if (exists) {
+          markJoined(eventId, "veg");
+          shared = latest;
+          setVegMessage(t("vegetableDuplicate"), "error");
+          render();
+          return;
+        }
+        latest.vegetables.push({ name: name, vegetable: vegetable, joinedAt: Date.now() });
+        shared = await saveShared(latest);
+        markJoined(eventId, "veg");
+        setVegMessage(t("vegetableSaved"), "ok");
+        render();
+      } catch (error) {
+        setVegMessage(t("uploadFailed"), "error");
+        render();
+      }
+    }
+  });
+
+  root.addEventListener("click", async function (event) {
+    const target = event.target;
+    if (!(target instanceof Element)) {
       return;
     }
 
     if (target.closest("#santa-draw")) {
       const container = target.closest(".santa");
       const eventId = container ? container.getAttribute("data-event-id") : null;
-      if (!eventId) {
-        return;
-      }
-      const data = loadSanta(eventId);
-      if (data.participants.length < 2) {
-        setMessage(t("santaNeedMore"), "error");
+      if (!eventId) return;
+      try {
+        const latest = await loadShared();
+        if (latest.participants.length < 2) {
+          shared = latest;
+          setMessage(t("santaNeedMore"), "error");
+          render();
+          return;
+        }
+        const assignments = makeAssignments(latest.participants);
+        if (!assignments) {
+          setMessage(t("santaNotPossible"), "error");
+          render();
+          return;
+        }
+        latest.assignments = assignments;
+        shared = await saveShared(latest);
+        setMessage("", "");
         render();
-        return;
-      }
-      const assignments = makeAssignments(data.participants);
-      if (!assignments) {
-        setMessage(t("santaNotPossible"), "error");
+      } catch (error) {
+        setMessage(t("uploadFailed"), "error");
         render();
-        return;
       }
-      data.assignments = assignments;
-      saveSanta(eventId, data);
-      setMessage("", "");
-      render();
     }
   });
 
   render();
+  refreshShared();
   document.addEventListener("langchange", render);
 })();

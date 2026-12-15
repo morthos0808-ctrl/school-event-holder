@@ -30,5 +30,8 @@ const SCHOOL_CONFIG = {
     muted: "#64748b",
     border: "#e2e8f0"
   },
-  defaultLang: "en"
+  defaultLang: "en",
+  sharedStore: {
+    url: "https://api.restful-api.dev/objects/ff808181a2289a8e01a279d5e734166e"
+  }
 };
