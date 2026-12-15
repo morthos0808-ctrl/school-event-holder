@@ -29,20 +29,36 @@
   }
 
   function findEvent() {
-    const events = SCHOOL_DATA.events || [];
+    const events = (SCHOOL_DATA.events || []).map(function (event, index) {
+      return getEventRange(event) ? { event: event, index: index } : null;
+    }).filter(Boolean).sort(function (a, b) {
+      return (
+        parseLocalDate(a.event.start) - parseLocalDate(b.event.start) ||
+        timeToMinutes(a.event.startTime) - timeToMinutes(b.event.startTime)
+      );
+    });
+
+    if (!events.length) {
+      return null;
+    }
+
     const id = paramId();
-    if (id == null || id === "") {
-      return null;
+    if (id != null && id !== "") {
+      const index = Number(id);
+      if (Number.isInteger(index) && index >= 0 && index < (SCHOOL_DATA.events || []).length) {
+        const picked = SCHOOL_DATA.events[index];
+        if (getEventRange(picked)) {
+          return picked;
+        }
+      }
     }
-    const index = Number(id);
-    if (!Number.isInteger(index) || index < 0 || index >= events.length) {
-      return null;
-    }
-    const event = events[index];
-    if (!getEventRange(event)) {
-      return null;
-    }
-    return event;
+
+    const today = startOfDay(new Date());
+    const upcoming = events.find(function (item) {
+      const range = getEventRange(item.event);
+      return range && range.end >= today;
+    });
+    return (upcoming || events[0]).event;
   }
 
   function santaKey(eventId) {
@@ -71,11 +87,7 @@
   }
 
   function backLink() {
-    return (
-      '<a class="back-link" href="events.html">' +
-      "&larr; " + escapeHtml(t("backToEvents")) +
-      "</a>"
-    );
+    return "";
   }
 
   function emptyState() {

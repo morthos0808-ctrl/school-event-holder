@@ -106,7 +106,7 @@
       '<div class="nav-links">' +
       '<a class="nav-link" href="index.html" data-nav="home" data-i18n="navHome">Home</a>' +
       '<a class="nav-link" href="assemblies.html" data-nav="assemblies" data-i18n="navAssemblies">Assemblies</a>' +
-      '<a class="nav-link" href="events.html" data-nav="events" data-i18n="navEvents">Events</a>' +
+      '<a class="nav-link" href="event.html" data-nav="events" data-i18n="navEvents">Events</a>' +
       "</div>" +
       "</nav>" +
       '<button class="lang-toggle" type="button" data-i18n="langToggle">中文</button>' +
