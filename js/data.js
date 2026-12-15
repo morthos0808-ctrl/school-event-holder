@@ -67,7 +67,7 @@ const SCHOOL_DATA = {
         zh: "在下方填写你的姓名、班级和礼物心愿完成报名。所有人报名后，我们将随机抽取神秘圣诞老人配对，让每个人为另一位同学准备礼物。不会抽到自己，也不会重复。"
       },
       poster: {
-        src: "assets/events/eventposter.jpg",
+        src: "assets/events/chirstmas.jpg",
         alt: { en: "Christmas event poster", zh: "圣诞活动海报" }
       },
       category: "holiday",
