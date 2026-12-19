@@ -355,6 +355,7 @@
   function pastrySection(event) {
     const eventId = eventKey(event);
     const items = shared.pastries;
+    const profile = getProfile();
     const joined = hasJoined(eventId, "pastry") || items.some(function (p) { return isMine(p); });
 
     const rows = items.length
