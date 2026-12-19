@@ -447,11 +447,24 @@
     uiState.pastryMessageType = type || "";
   }
 
+  function reconcileJoinedFlags() {
+    const event = findEvent();
+    if (!event) return;
+    const eventId = eventKey(event);
+    const profile = getProfile();
+    if (!profile.id) return;
+    const mineSanta = shared.participants.some(function (p) { return ownerOf(p) === profile.id; });
+    const minePastry = shared.pastries.some(function (p) { return ownerOf(p) === profile.id; });
+    if (hasJoined(eventId, "santa") && !mineSanta) clearJoined(eventId, "santa");
+    if (hasJoined(eventId, "pastry") && !minePastry) clearJoined(eventId, "pastry");
+  }
+
   async function refreshShared() {
     try {
       loadingShared = true;
       render();
       shared = await loadShared();
+      reconcileJoinedFlags();
     } catch (error) {
       /* keep existing state */
     } finally {
