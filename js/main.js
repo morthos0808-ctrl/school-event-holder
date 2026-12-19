@@ -106,7 +106,7 @@
       '<div class="nav-links">' +
       '<a class="nav-link" href="index.html" data-nav="home" data-i18n="navHome">Home</a>' +
       '<a class="nav-link" href="assemblies.html" data-nav="assemblies" data-i18n="navAssemblies">Assemblies</a>' +
-      '<a class="nav-link" href="event.html" data-nav="events" data-i18n="navEvents">Events</a>' +
+      '<a class="nav-link" href="events.html" data-nav="events" data-i18n="navEvents">Events</a>' +
       "</div>" +
       "</nav>" +
       '<button class="lang-toggle" type="button" data-i18n="langToggle">中文</button>' +
@@ -174,6 +174,27 @@
     document.title = t(key) + " · " + schoolName();
   }
 
+  function preloadEventPosters() {
+    const events = (window.SCHOOL_DATA && SCHOOL_DATA.events) || [];
+    events.forEach(function (event) {
+      const poster = event && event.poster;
+      const src = poster && typeof safeUrl === "function" ? safeUrl(poster.src) : (poster && poster.src);
+      if (!src) {
+        return;
+      }
+      const links = document.head.querySelectorAll('link[rel="preload"][data-event-poster]');
+      for (let i = 0; i < links.length; i += 1) {
+        if (links[i].getAttribute("data-event-poster") === src) return;
+      }
+      const link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "image";
+      link.href = src;
+      link.setAttribute("data-event-poster", src);
+      document.head.appendChild(link);
+    });
+  }
+
   function refresh() {
     updateBrandText();
     updateTitle();
@@ -184,6 +205,7 @@
   applyTheme();
   renderHeader();
   renderFooter();
+  preloadEventPosters();
   refresh();
 
   document.addEventListener("click", function (event) {

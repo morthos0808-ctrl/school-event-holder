@@ -333,6 +333,13 @@ main.container {
   background: var(--primary-strong);
 }
 
+.btn:disabled,
+.btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
 .btn-ghost {
   border-color: var(--border);
   background: var(--surface);
@@ -1228,6 +1235,36 @@ code {
   margin: 0 0 1rem;
   color: var(--muted);
   font-size: 0.95rem;
+}
+
+.profile-bar {
+  margin: 0 0 1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--primary) 4%, var(--surface));
+}
+.profile-field { max-width: 320px; margin-bottom: 0.35rem; }
+.profile-status { margin: 0; font-size: 0.85rem; }
+.santa-person-nick {
+  color: var(--primary-strong);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.btn-danger {
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+.btn-danger:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+.santa-delete { margin-left: auto; }
+.pastry-row-main {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
 }
 
 .santa-form {
