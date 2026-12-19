@@ -1252,6 +1252,9 @@ code {
 .account-form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
 .account-form-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
 .account-note { margin: 0.9rem 0 0; font-size: 0.85rem; }
+.signin-gate { min-height: calc(100vh - 140px); display: grid; align-items: center; }
+.signin-card { width: min(100%, 720px); margin-inline: auto; padding: clamp(24px, 5vw, 40px); }
+.signin-card h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); margin-bottom: 0.4rem; }
 .santa-person-nick {
   color: var(--primary-strong);
   font-size: 0.82rem;

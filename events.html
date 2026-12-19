@@ -8,6 +8,14 @@
   <title>Events · School Events</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/events/chirstmas.jpg" fetchpriority="high">
+  <script>
+    (function () {
+      try {
+        var p = JSON.parse(localStorage.getItem('seh-profile') || '{}');
+        if (!p || !p.nickname) { location.replace('index.html'); }
+      } catch (e) { location.replace('index.html'); }
+    })();
+  </script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body data-page="events">

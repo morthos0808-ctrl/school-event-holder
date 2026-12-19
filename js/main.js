@@ -92,7 +92,7 @@
 
     host.innerHTML =
       '<div class="container header-inner">' +
-      '<a class="brand" href="index.html">' +
+      '<a class="brand" href="home.html">' +
       '<span class="brand-mark" aria-hidden="true">' +
       logoMarkup +
       "</span>" +
@@ -104,7 +104,7 @@
       '<div class="header-actions">' +
       '<nav class="nav" data-i18n-aria-label="primaryNav" aria-label="Primary navigation">' +
       '<div class="nav-links">' +
-      '<a class="nav-link" href="index.html" data-nav="home" data-i18n="navHome">Home</a>' +
+      '<a class="nav-link" href="home.html" data-nav="home" data-i18n="navHome">Home</a>' +
       '<a class="nav-link" href="assemblies.html" data-nav="assemblies" data-i18n="navAssemblies">Assemblies</a>' +
       '<a class="nav-link" href="event.html" data-nav="events" data-i18n="navEvents">Events</a>' +
       "</div>" +
@@ -223,19 +223,21 @@
     const host = document.getElementById("account-gate-root");
     if (!host) return;
     const profile = getProfile();
+    const page = document.body.dataset.page || "";
+    const isSignin = page === "signin";
     host.innerHTML =
-      '<section class="card account-gate" aria-labelledby="account-gate-title">' +
+      '<section class="' + (isSignin ? 'card account-gate signin-card' : 'card account-gate') + '" aria-labelledby="account-gate-title">' +
       '<div class="account-gate-head">' +
       '<p class="eyebrow">' + escapeHtml(t("accountEyebrow")) + '</p>' +
-      '<h2 id="account-gate-title">' + escapeHtml(profile.nickname ? t("accountWelcomeBack") : t("accountTitle")) + '</h2>' +
+      '<h1 id="account-gate-title">' + escapeHtml(profile.nickname ? t("accountWelcomeBack") : t("accountTitle")) + '</h1>' +
       '<p class="muted">' + escapeHtml(t("accountLead")) + '</p>' +
       '</div>' +
       '<form class="account-form" id="account-form" novalidate>' +
       '<label class="santa-field profile-field"><span>' + escapeHtml(t("nickname")) + '</span>' +
-      '<input type="text" name="nickname" maxlength="40" required value="' + escapeHtml(profile.nickname || "") + '" placeholder="' + escapeHtml(t("nicknamePlaceholder")) + '"></label>' +
+      '<input type="text" name="nickname" maxlength="40" required value="' + escapeHtml(profile.nickname || "") + '" placeholder="' + escapeHtml(t("nicknamePlaceholder")) + '" autocomplete="nickname"></label>' +
       '<div class="account-form-actions">' +
       '<button type="submit" class="btn btn-primary">' + escapeHtml(profile.nickname ? t("saveNickname") : t("continueToSite")) + '</button>' +
-      (profile.nickname ? '<a class="btn btn-ghost" href="event.html">' + escapeHtml(t("goToEvents")) + '</a>' : '') +
+      (profile.nickname ? '<a class="btn btn-ghost" href="home.html">' + escapeHtml(t("goToHome")) + '</a>' : '') +
       '</div>' +
       '</form>' +
       (profile.nickname ? '<p class="profile-status">' + escapeHtml(t("signedInAs")) + ' <strong>' + escapeHtml(profile.nickname) + '</strong></p>' : '<p class="profile-status muted">' + escapeHtml(t("nicknameHint")) + '</p>') +
@@ -250,10 +252,35 @@
     renderAccountGate();
   }
 
+  function enforceSignIn() {
+    const page = document.body.dataset.page || "";
+    const profile = getProfile();
+    if (!profile.nickname && page !== "signin") {
+      window.location.replace("index.html");
+      return true;
+    }
+    if (profile.nickname && page === "signin" && !window.location.search.includes("edit=1")) {
+      window.location.replace("home.html");
+      return true;
+    }
+    return false;
+  }
+
   setLang(getLang());
   applyTheme();
-  renderHeader();
-  renderFooter();
+  if (enforceSignIn()) {
+    return;
+  }
+  const page = document.body.dataset.page || "";
+  if (page !== "signin") {
+    renderHeader();
+    renderFooter();
+  } else {
+    const header = document.getElementById("site-header");
+    const footer = document.getElementById("site-footer");
+    if (header) header.innerHTML = "";
+    if (footer) footer.innerHTML = "";
+  }
   preloadEventPosters();
   refresh();
 
@@ -277,6 +304,6 @@
     const nickname = String(input && input.value || "").trim();
     if (!nickname) return;
     saveProfile(nickname);
-    window.location.href = "event.html";
+    window.location.href = "home.html";
   });
 })();
