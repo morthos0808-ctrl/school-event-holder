@@ -106,7 +106,7 @@
       '<div class="nav-links">' +
       '<a class="nav-link" href="index.html" data-nav="home" data-i18n="navHome">Home</a>' +
       '<a class="nav-link" href="assemblies.html" data-nav="assemblies" data-i18n="navAssemblies">Assemblies</a>' +
-      '<a class="nav-link" href="events.html" data-nav="events" data-i18n="navEvents">Events</a>' +
+      '<a class="nav-link" href="event.html" data-nav="events" data-i18n="navEvents">Events</a>' +
       "</div>" +
       "</nav>" +
       '<button class="lang-toggle" type="button" data-i18n="langToggle">中文</button>' +
@@ -174,6 +174,25 @@
     document.title = t(key) + " · " + schoolName();
   }
 
+  const PROFILE_KEY = "seh-profile";
+  function getProfile() {
+    try {
+      const raw = localStorage.getItem(PROFILE_KEY);
+      const p = raw ? JSON.parse(raw) : null;
+      if (p && typeof p.id === "string") return { id: p.id, nickname: String(p.nickname || "") };
+    } catch (error) { /* ignore */ }
+    return { id: "", nickname: "" };
+  }
+  function saveProfile(nickname) {
+    const current = getProfile();
+    const next = {
+      id: current.id || ("d-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)),
+      nickname: String(nickname || "").trim().slice(0, 40)
+    };
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(next)); } catch (error) { /* ignore */ }
+    return next;
+  }
+
   function preloadEventPosters() {
     const events = (window.SCHOOL_DATA && SCHOOL_DATA.events) || [];
     events.forEach(function (event) {
@@ -190,15 +209,45 @@
       link.rel = "preload";
       link.as = "image";
       link.href = src;
+      link.fetchPriority = "high";
       link.setAttribute("data-event-poster", src);
       document.head.appendChild(link);
+
+      const img = new Image();
+      img.decoding = "async";
+      img.src = src;
     });
+  }
+
+  function renderAccountGate() {
+    const host = document.getElementById("account-gate-root");
+    if (!host) return;
+    const profile = getProfile();
+    host.innerHTML =
+      '<section class="card account-gate" aria-labelledby="account-gate-title">' +
+      '<div class="account-gate-head">' +
+      '<p class="eyebrow">' + escapeHtml(t("accountEyebrow")) + '</p>' +
+      '<h2 id="account-gate-title">' + escapeHtml(profile.nickname ? t("accountWelcomeBack") : t("accountTitle")) + '</h2>' +
+      '<p class="muted">' + escapeHtml(t("accountLead")) + '</p>' +
+      '</div>' +
+      '<form class="account-form" id="account-form" novalidate>' +
+      '<label class="santa-field profile-field"><span>' + escapeHtml(t("nickname")) + '</span>' +
+      '<input type="text" name="nickname" maxlength="40" required value="' + escapeHtml(profile.nickname || "") + '" placeholder="' + escapeHtml(t("nicknamePlaceholder")) + '"></label>' +
+      '<div class="account-form-actions">' +
+      '<button type="submit" class="btn btn-primary">' + escapeHtml(profile.nickname ? t("saveNickname") : t("continueToSite")) + '</button>' +
+      (profile.nickname ? '<a class="btn btn-ghost" href="event.html">' + escapeHtml(t("goToEvents")) + '</a>' : '') +
+      '</div>' +
+      '</form>' +
+      (profile.nickname ? '<p class="profile-status">' + escapeHtml(t("signedInAs")) + ' <strong>' + escapeHtml(profile.nickname) + '</strong></p>' : '<p class="profile-status muted">' + escapeHtml(t("nicknameHint")) + '</p>') +
+      '<p class="account-note muted">' + escapeHtml(t("accountNote")) + '</p>' +
+      '</section>';
   }
 
   function refresh() {
     updateBrandText();
     updateTitle();
     applyI18n(document);
+    renderAccountGate();
   }
 
   setLang(getLang());
@@ -218,5 +267,16 @@
     setLang(next);
     refresh();
     document.dispatchEvent(new CustomEvent("langchange", { detail: { lang: next } }));
+  });
+
+  document.addEventListener("submit", function (event) {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.id !== "account-form") return;
+    event.preventDefault();
+    const input = form.elements.nickname;
+    const nickname = String(input && input.value || "").trim();
+    if (!nickname) return;
+    saveProfile(nickname);
+    window.location.href = "event.html";
   });
 })();

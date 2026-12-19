@@ -1246,6 +1246,12 @@ code {
 }
 .profile-field { max-width: 320px; margin-bottom: 0.35rem; }
 .profile-status { margin: 0; font-size: 0.85rem; }
+.profile-status-inline { margin: 0 0 0.75rem; }
+.account-gate { margin-top: clamp(20px, 4vw, 32px); }
+.account-gate-head { margin-bottom: 1rem; }
+.account-form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+.account-form-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+.account-note { margin: 0.9rem 0 0; font-size: 0.85rem; }
 .santa-person-nick {
   color: var(--primary-strong);
   font-size: 0.82rem;

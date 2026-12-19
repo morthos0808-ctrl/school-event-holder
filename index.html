@@ -7,6 +7,7 @@
   <meta name="description" content="School assemblies and upcoming events.">
   <title>Home · School Events</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/events/chirstmas.jpg" fetchpriority="high">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body data-page="home">
@@ -19,10 +20,12 @@
       <h1 data-i18n="homeTitle">School assemblies and events, in one place.</h1>
       <p class="lead" data-i18n="homeLead">Check the weekly assembly schedule and keep track of upcoming school events.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="assemblies.html" data-i18n="homeAssembliesCardCta">View assemblies</a>
-        <a class="btn btn-ghost" href="events.html" data-i18n="homeEventsCardCta">View events</a>
+        <a class="btn btn-primary" href="event.html" data-i18n="goToEvents">Go to events</a>
+        <a class="btn btn-ghost" href="assemblies.html" data-i18n="homeAssembliesCardCta">View assemblies</a>
       </div>
     </section>
+
+    <div id="account-gate-root"></div>
 
     <section class="feature-grid">
       <article class="card feature-card">
@@ -50,7 +53,7 @@
         </div>
         <h2 data-i18n="homeEventsCardTitle">Events</h2>
         <p data-i18n="homeEventsCardText">Browse upcoming events and open any one for full details.</p>
-        <a class="text-link" href="events.html" data-i18n="homeEventsCardCta">View events</a>
+        <a class="text-link" href="event.html" data-i18n="goToEvents">Go to events</a>
       </article>
     </section>
   </main>

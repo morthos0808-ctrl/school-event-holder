@@ -1,4 +1,4 @@
-/*
+﻿/*
   Event detail page: shows a single event looked up by its index in
   SCHOOL_DATA.events (event.html?id=<index>).
   Includes Secret Santa sign-up/draw and a pastry bring list.
@@ -267,16 +267,12 @@
     return null;
   }
 
-  function profileBlock(kind) {
+  function profileNotice() {
     const profile = getProfile();
-    const nick = escapeHtml(profile.nickname || "");
-    return (
-      '<div class="profile-bar" data-profile-kind="' + kind + '">' +
-      '<label class="santa-field profile-field"><span>' + escapeHtml(t("nickname")) + '</span>' +
-      '<input type="text" name="nickname" maxlength="40" value="' + nick + '" placeholder="' + escapeHtml(t("nicknamePlaceholder")) + '" form="' + (kind === "santa" ? "santa-form" : "pastry-form") + '"></label>' +
-      (profile.nickname ? '<p class="profile-status">' + escapeHtml(t("signedInAs")) + ' <strong>' + nick + '</strong></p>' : '<p class="profile-status muted">' + escapeHtml(t("nicknameHint")) + '</p>') +
-      "</div>"
-    );
+    if (profile.nickname) {
+      return '<p class="profile-status profile-status-inline">' + escapeHtml(t("signedInAs")) + ' <strong>' + escapeHtml(profile.nickname) + '</strong></p>';
+    }
+    return '<p class="santa-message is-error" role="status">' + escapeHtml(t("needAccount")) + ' <a class="text-link" href="index.html">' + escapeHtml(t("goToSignIn")) + '</a></p>';
   }
 
   function santaSection(event) {
@@ -327,15 +323,17 @@
     return (
       '<div class="santa" data-event-id="' + escapeHtml(eventId) + '">' +
       '<p class="santa-hint">' + escapeHtml(t("secretSantaHint")) + "</p>" +
-      profileBlock("santa") +
+      profileNotice() +
       (joined
         ? '<p class="santa-message is-ok" role="status">' + escapeHtml(t("santaAlreadyJoined")) + "</p>"
-        : '<form class="santa-form" id="santa-form" novalidate>' +
-          '<label class="santa-field"><span>' + escapeHtml(t("yourName")) + '</span><input type="text" name="name" required maxlength="60" autocomplete="name"></label>' +
-          '<label class="santa-field"><span>' + escapeHtml(t("yourClass")) + '</span><input type="text" name="className" required maxlength="40"></label>' +
-          '<label class="santa-field santa-field-full"><span>' + escapeHtml(t("yourWish")) + '</span><textarea name="wish" required maxlength="200" rows="2"></textarea></label>' +
-          '<div class="santa-form-actions"><button type="submit" class="btn btn-primary">' + escapeHtml(t("joinSecretSanta")) + "</button></div>" +
-          "</form>") +
+        : (!profile.nickname
+          ? ''
+          : '<form class="santa-form" id="santa-form" novalidate>' +
+            '<label class="santa-field"><span>' + escapeHtml(t("yourName")) + '</span><input type="text" name="name" required maxlength="60" autocomplete="name"></label>' +
+            '<label class="santa-field"><span>' + escapeHtml(t("yourClass")) + '</span><input type="text" name="className" required maxlength="40"></label>' +
+            '<label class="santa-field santa-field-full"><span>' + escapeHtml(t("yourWish")) + '</span><textarea name="wish" required maxlength="200" rows="2"></textarea></label>' +
+            '<div class="santa-form-actions"><button type="submit" class="btn btn-primary">' + escapeHtml(t("joinSecretSanta")) + "</button></div>" +
+            "</form>")) +
       msg +
       '<div class="santa-block">' +
       "<h4>" + escapeHtml(t("participants")) + ' <span class="santa-count">(' + participants.length + " / " + SANTA_REQUIRED + ")</span></h4>" +
@@ -382,14 +380,16 @@
       '<div class="santa pastry-bank" data-event-id="' + escapeHtml(eventId) + '">' +
       '<h4 class="pastry-title">' + escapeHtml(t("pastryTitle")) + "</h4>" +
       '<p class="santa-hint">' + escapeHtml(t("pastryHint")) + "</p>" +
-      profileBlock("pastry") +
+      profileNotice() +
       (joined
         ? '<p class="santa-message is-ok" role="status">' + escapeHtml(t("santaAlreadyJoined")) + "</p>"
-        : '<form class="santa-form pastry-form" id="pastry-form" novalidate>' +
-          '<label class="santa-field"><span>' + escapeHtml(t("yourName")) + '</span><input type="text" name="name" required maxlength="60" autocomplete="name"></label>' +
-          '<label class="santa-field"><span>' + escapeHtml(t("yourPastry")) + '</span><input type="text" name="pastry" required maxlength="60"></label>' +
-          '<div class="santa-form-actions"><button type="submit" class="btn btn-primary">' + escapeHtml(t("joinPastry")) + "</button></div>" +
-          "</form>") +
+        : (!profile.nickname
+          ? ''
+          : '<form class="santa-form pastry-form" id="pastry-form" novalidate>' +
+            '<label class="santa-field"><span>' + escapeHtml(t("yourName")) + '</span><input type="text" name="name" required maxlength="60" autocomplete="name"></label>' +
+            '<label class="santa-field"><span>' + escapeHtml(t("yourPastry")) + '</span><input type="text" name="pastry" required maxlength="60"></label>' +
+            '<div class="santa-form-actions"><button type="submit" class="btn btn-primary">' + escapeHtml(t("joinPastry")) + "</button></div>" +
+            "</form>")) +
       msg +
       '<div class="santa-block">' +
       "<h4>" + escapeHtml(t("pastryBank")) + ' <span class="santa-count">(' + items.length + ")</span></h4>" +
@@ -411,7 +411,7 @@
 
     const howContent =
       '<p class="event-text">' + escapeHtml(participation || "") + "</p>" +
-      (event.secretSanta ? santaSection(event) + pastrySection(event) : "");
+      (event.secretSanta ? '<div id="santa-slot">' + santaSection(event) + '</div><div id="pastry-slot">' + pastrySection(event) + "</div>" : "");
 
     return (
       backLink() +
@@ -435,6 +435,15 @@
       return;
     }
     root.innerHTML = detail(event);
+  }
+
+  function renderDynamic() {
+    const event = findEvent();
+    if (!event || !event.secretSanta) return;
+    const santaSlot = document.getElementById("santa-slot");
+    const pastrySlot = document.getElementById("pastry-slot");
+    if (santaSlot) santaSlot.innerHTML = santaSection(event);
+    if (pastrySlot) pastrySlot.innerHTML = pastrySection(event);
   }
 
   function setMessage(text, type) {
@@ -462,14 +471,17 @@
   async function refreshShared() {
     try {
       loadingShared = true;
-      render();
       shared = await loadShared();
       reconcileJoinedFlags();
     } catch (error) {
       /* keep existing state */
     } finally {
       loadingShared = false;
-      render();
+      if (document.getElementById("santa-slot")) {
+        renderDynamic();
+      } else {
+        render();
+      }
     }
   }
 
@@ -485,16 +497,13 @@
       const eventId = container ? container.getAttribute("data-event-id") : null;
       if (!eventId) return;
 
-      const nickname = String((form.elements.nickname && form.elements.nickname.value) || getProfile().nickname || "").trim();
+      const profile = getProfile();
+      const nickname = String(profile.nickname || "").trim();
       const name = String(form.elements.name.value || "").trim();
       const className = String(form.elements.className.value || "").trim();
       const wish = String(form.elements.wish.value || "").trim();
-      if (!nickname || !name || !className || !wish) {
-        setMessage(t("nicknameRequired"), "error");
-        render();
-        return;
-      }
-      const profile = ensureProfile(nickname);
+      if (!nickname) { setMessage(t("needAccount"), "error"); render(); return; }
+      if (!name || !className || !wish) return;
 
       try {
         const latest = await loadShared();
@@ -534,15 +543,12 @@
       const eventId = container ? container.getAttribute("data-event-id") : null;
       if (!eventId) return;
 
-      const nickname = String((form.elements.nickname && form.elements.nickname.value) || getProfile().nickname || "").trim();
+      const profile = getProfile();
+      const nickname = String(profile.nickname || "").trim();
       const name = String(form.elements.name.value || "").trim();
       const pastry = String(form.elements.pastry.value || "").trim();
-      if (!nickname || !name || !pastry) {
-        setPastryMessage(t("nicknameRequired"), "error");
-        render();
-        return;
-      }
-      const profile = ensureProfile(nickname);
+      if (!nickname) { setPastryMessage(t("needAccount"), "error"); render(); return; }
+      if (!name || !pastry) return;
 
       try {
         const latest = await loadShared();
