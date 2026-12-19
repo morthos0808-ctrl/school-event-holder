@@ -344,7 +344,7 @@
       '<div class="santa-block">' +
       '<div class="santa-block-head"><h4>' + escapeHtml(t("assignments")) + "</h4>" +
       '<div class="santa-actions">' +
-      '<button type="button" class="btn btn-primary btn-small" id="santa-draw"' + (participants.length !== SANTA_REQUIRED ? " disabled" : "") + ">" + escapeHtml(t("drawSecretSanta")) + "</button>" +
+      '<button type="button" class="btn btn-primary btn-small" id="santa-draw"' + (participants.length < SANTA_REQUIRED ? " disabled" : "") + ">" + escapeHtml(t("drawSecretSanta")) + "</button>" +
       "</div></div>" +
       '<p class="santa-note">' + escapeHtml(t("santaNeedExact").replace("{count}", String(SANTA_REQUIRED))) + "</p>" +
       '<ul class="santa-assignments">' + assignmentRows + "</ul>" +
@@ -609,7 +609,7 @@
       if (!eventId) return;
       try {
         const latest = await loadShared();
-        if (latest.participants.length !== SANTA_REQUIRED) {
+        if (latest.participants.length < SANTA_REQUIRED) {
           shared = latest;
           setMessage(t("santaNeedExact").replace("{count}", String(SANTA_REQUIRED)), "error");
           render();
